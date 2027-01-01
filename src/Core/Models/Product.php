@@ -659,35 +659,6 @@ class Product extends Post {
 	}
 
 	/**
-	 * Returns the display trial price.
-	 *
-	 * @since 4.6.0
-	 *
-	 * @return string
-	 */
-	public function get_display_trial_price(): string {
-		$trial_price = strval( $this->get_pricing_settings()['trial_price'] ?? '' );
-
-		/**
-		 * Filters product display trial price.
-		 *
-		 * @since 4.6.0
-		 *
-		 * @param string  $display_trial_price Product display trial price.
-		 * @param string  $trial_price         Product trial price.
-		 * @param Product $product             Product model.
-		 *
-		 * @return string Product display trial price.
-		 */
-		return apply_filters(
-			'amrlms_model_product_display_trial_price',
-			$this->get_formatted_display_price( $trial_price ),
-			$trial_price,
-			$this
-		);
-	}
-
-	/**
 	 * Returns the formatted display price (with the currency).
 	 *
 	 * @since 4.6.0

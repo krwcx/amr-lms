@@ -592,7 +592,7 @@ function amrlms_process_course_join() {
 			}
 		}
 
-		if ( 'free' === $settings['group_price_type'] || 'paynow' === $settings['group_price_type'] && empty( $settings['group_price'] ) && ! empty( $_POST['group_join'] ) || amrlms_is_user_in_group( $user_id, $post_id ) ) {
+		if ( 'free' === $settings['group_price_type'] || amrlms_is_user_in_group( $user_id, $post_id ) ) {
 			al_update_group_access( $user_id, $post_id );
 		}
 	} elseif ( amrlms_get_post_type_slug( 'course' ) === get_post_type( $post_id ) ) {
@@ -604,7 +604,7 @@ function amrlms_process_course_join() {
 			}
 		}
 
-		if ( 'free' === $settings['course_price_type'] || 'paynow' === $settings['course_price_type'] && empty( $settings['course_price'] ) && ! empty( $settings['course_join'] ) || amrlms_lms_has_access( $post_id, $user_id ) ) {
+		if ( 'free' === $settings['course_price_type'] || amrlms_lms_has_access( $post_id, $user_id ) ) {
 			al_update_course_access( $user_id, $post_id );
 		}
 	}

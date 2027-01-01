@@ -27,7 +27,8 @@ if ( $product->get_seats_available() === 0 ) {
 if ( $product->is_price_type_paynow() ) {
 	$this->template( 'modern/group/enrollment/pricing/pay-now' );
 } elseif ( $product->is_price_type_subscribe() ) {
-	$this->template( 'modern/group/enrollment/pricing/recurring' );
+	// Recurring/subscribe pricing was removed in favour of WooCommerce products.
+	$this->template( 'modern/group/enrollment/pricing/closed' );
 } elseif ( $product->is_price_type_closed() ) {
 	$this->template( 'modern/group/enrollment/pricing/closed' );
 } elseif ( $product->is_price_type_free() ) {

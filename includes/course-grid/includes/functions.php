@@ -314,18 +314,6 @@ function amrlms_course_grid_prepare_template_post_attributes( $post, $atts = [],
 					$price_text = __( 'Free', 'amrlms' );
 				}
 			}
-
-			if ( $price_type == 'subscribe' ) {
-				$trial_price = $price_args['trial_price'] ?? false;
-
-				$trial_duration = isset( $price_args['trial_interval'] ) && isset( $price_args['trial_frequency'] ) ? $price_args['trial_interval'] . ' ' . $price_args['trial_frequency'] : false;
-
-				if ( isset( $price_args['interval'] ) && isset( $price_args['frequency'] ) ) {
-					$subscription_duration = $price_args['interval'] > 1 ? $price_args['interval'] . ' ' . $price_args['frequency'] : $price_args['frequency'];
-
-					$price_text = sprintf( '%s%s', $price_text, $subscription_duration ? '/' . $subscription_duration : '' );
-				}
-			}
 		}
 	}
 

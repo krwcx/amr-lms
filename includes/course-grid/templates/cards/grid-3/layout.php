@@ -85,11 +85,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 				<?php if ( $atts['post_meta'] == true ) : ?>
 					<div class="meta price-wrapper">
 						<div class="trial">
-							<?php if ( $trial_price && $trial_duration ) : ?>
-								<span><?php printf( _x( '%1$s for %2$s then', 'Price X for X duration', 'amrlms' ), $currency . $trial_price, $trial_duration ); ?></span>
-							<?php else : ?>
 								<span><?php _e( 'Price', 'amrlms' ); ?></span>
-							<?php endif; ?>
 							</div>
 						<?php if ( ! empty( $price_html ) ) : ?>
 							<div class="price">

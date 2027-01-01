@@ -118,24 +118,6 @@ function amrlms_lms_has_access_fn( $post_id, $user_id = null ) {
 		return true;
 	}
 
-	if ( ( isset( $course_settings['course_price_type'] ) ) && ( $course_settings['course_price_type'] === 'paynow' ) ) {
-		$course_has_price = ( isset( $course_settings['course_price'] ) ) && ( ! empty( $course_settings['course_price'] ) );
-
-		// When the course is sold via a WooCommerce course product, the price comes from the product.
-		if ( ( ! $course_has_price ) && function_exists( 'amrlms_get_course_product' ) ) {
-			$course_product = amrlms_get_course_product( $course_id );
-
-			if ( $course_product ) {
-				$course_has_price = amrlms_get_price_as_float( strval( $course_product->get_price() ) ) > 0;
-			}
-		}
-
-		// Allow for the course price field to be empty or not present.
-		if ( ! $course_has_price ) {
-			return true;
-		}
-	}
-
 	if ( ( isset( $course_settings['course_join'] ) ) && ( empty( $course_settings['course_join'] ) ) ) {
 		return true;
 	}

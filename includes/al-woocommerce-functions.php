@@ -127,6 +127,31 @@ if ( ! function_exists( 'amrlms_get_product_add_to_cart_link' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_get_enroll_button_label' ) ) {
+	/**
+	 * Returns the label used by the course/group enrollment buttons.
+	 *
+	 * @since 5.4.0
+	 *
+	 * @param int             $post_id Course or group post ID.
+	 * @param WC_Product|null $product WooCommerce product object.
+	 *
+	 * @return string
+	 */
+	function amrlms_get_enroll_button_label( $post_id = 0, $product = null ): string {
+		/**
+		 * Filters the course/group enrollment button label.
+		 *
+		 * @since 5.4.0
+		 *
+		 * @param string          $label   Button label.
+		 * @param int             $post_id Course or group post ID.
+		 * @param WC_Product|null $product WooCommerce product object.
+		 */
+		return apply_filters( 'amrlms_enroll_button_label', __( 'Enroll Now', 'amrlms' ), $post_id, $product );
+	}
+}
+
 if ( ! function_exists( 'amrlms_get_course_purchase_button' ) ) {
 	/**
 	 * Returns the WooCommerce purchase button HTML for a course.
@@ -145,7 +170,7 @@ if ( ! function_exists( 'amrlms_get_course_purchase_button' ) ) {
 
 		$price_html = $product->get_price_html();
 		$url        = amrlms_get_product_add_to_cart_link( $course_id, $product );
-		$text       = $product->add_to_cart_text();
+		$text       = amrlms_get_enroll_button_label( $course_id, $product );
 
 		$html = '';
 		if ( ! empty( $price_html ) ) {
@@ -365,7 +390,7 @@ if ( ! function_exists( 'amrlms_get_group_purchase_button' ) ) {
 
 		$price_html = $product->get_price_html();
 		$url        = amrlms_get_product_add_to_cart_link( $group_id, $product );
-		$text       = $product->add_to_cart_text();
+		$text       = amrlms_get_enroll_button_label( $group_id, $product );
 
 		$html = '';
 		if ( ! empty( $price_html ) ) {

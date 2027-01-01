@@ -293,155 +293,37 @@ if ( is_user_logged_in() && isset( $has_access ) && $has_access ) :
 
 			<div class="al-course-status-content">
 			<?php
-			// Some simple price settings validation logic. Not 100%.
 			$course_pricing = wp_parse_args(
 				$course_pricing,
 				array(
-					'type'             => AMRLMS_DEFAULT_COURSE_PRICE_TYPE,
-					'price'            => '',
-					'interval'         => '',
-					'frequency'        => '',
-					'trial_price'      => '',
-					'trial_interval'   => '',
-					'trial_frequency'  => '',
-					'repeats'          => '',
-					'repeat_frequency' => '',
+					'type'  => AMRLMS_DEFAULT_COURSE_PRICE_TYPE,
+					'price' => '',
 				)
 			);
-
-			if ( 'subscribe' === $course_pricing['type'] ) {
-				if ( ( empty( $course_pricing['price'] ) ) || ( empty( $course_pricing['interval'] ) ) || ( empty( $course_pricing['frequency'] ) ) ) {
-					$course_pricing['type']             = AMRLMS_DEFAULT_COURSE_PRICE_TYPE;
-					$course_pricing['interval']         = '';
-					$course_pricing['frequency']        = '';
-					$course_pricing['trial_price']      = '';
-					$course_pricing['trial_interval']   = '';
-					$course_pricing['trial_frequency']  = '';
-					$course_pricing['repeats']          = '';
-					$course_pricing['repeat_frequency'] = '';
-				} else {
-					if ( empty( $course_pricing['trial_price'] ) ) {
-						$course_pricing['trial_price'] = 0;
-					} elseif ( ( empty( $course_pricing['trial_interval'] ) ) || ( empty( $course_pricing['trial_frequency'] ) ) ) {
-						$course_pricing['trial_price'] = '';
-					}
-				}
-			}
-
-			if ( 'subscribe' !== $course_pricing['type'] ) {
-				?>
-				<span class="al-course-status-price">
-					<?php
-					if ( ! empty( $course_pricing['price'] ) ) {
-						$wc_product = function_exists( 'amrlms_get_course_product' ) ? amrlms_get_course_product( $course_id ) : null;
-
-						if ( $wc_product ) {
-							echo wp_kses_post( $wc_product->get_price_html() );
-						} else {
-							echo wp_kses_post( amrlms_get_price_formatted( $course_pricing['price'] ) );
-						}
-					} elseif ( in_array( $course_pricing['type'], array( 'closed', 'free' ), true ) ) {
-							/**
-							 * Filters label to be displayed when there is no price set for a course or it is closed.
-							 *
-							 * @since 3.0.0
-							 *
-							 * @param string $label The label displayed when there is no price.
-							 */
-							$label = apply_filters( 'amrlms_no_price_price_label', ( 'closed' === $course_pricing['type'] ? __( 'Closed', 'amrlms' ) : __( 'Free', 'amrlms' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Late escaped on output
-							echo esc_html( $label );
-					}
-					?>
-				</span>
-				<?php
-			} elseif ( 'subscribe' === $course_pricing['type'] ) {
-				if ( ! empty( $course_pricing['price'] ) ) {
-					if ( ! empty( $course_pricing['trial_frequency'] ) ) {
-						?>
-						<span class="al-course-status-trial-price">
-						<?php
-						echo '<p class="al-text al-trial-text">';
-						echo wp_kses_post( amrlms_get_price_formatted( $course_pricing['trial_price'] ) );
-						echo '</p>';
-						echo '<p class="al-trial-pricing al-pricing">';
-						if ( ( ! empty( $course_pricing['trial_interval'] ) ) && ( ! empty( $course_pricing['trial_frequency'] ) ) ) {
-							printf(
-								// translators: placeholders: Trial interval, Trial frequency.
-								esc_html_x( 'Trial price for %1$s %2$s, then', 'placeholders: Trial interval, Trial frequency', 'amrlms' ),
-								absint( $course_pricing['trial_interval'] ),
-								esc_html( $course_pricing['trial_frequency'] )
-							);
-						}
-						echo '</p>'; // closing '<p class="al-trial-pricing al-pricing">'
-						?>
-						</span>
-						<span class="al-course-status-course-price">
-							<?php
-							echo '<p class="al-text al-course-text">';
-							echo wp_kses_post( amrlms_get_price_formatted( $course_pricing['price'] ) );
-							echo '</p>';
-							echo '<p class="al-course-pricing al-pricing">';
-
-							if ( ( ! empty( $course_pricing['interval'] ) ) && ( ! empty( $course_pricing['frequency'] ) ) ) {
-								printf(
-									// translators: placeholders: %1$s Interval of recurring payments (number), %2$s Frequency of recurring payments: day, week, month or year.
-									esc_html_x( 'Full price every %1$s %2$s afterward', 'Recurring duration message', 'amrlms' ),
-									absint( $course_pricing['interval'] ),
-									esc_html( $course_pricing['frequency'] )
-								);
-
-								if ( ! empty( $course_pricing['repeats'] ) ) {
-									echo ' ';
-									printf(
-										// translators: placeholders: %1$s Number of times the recurring payment repeats, %2$s Frequency of recurring payments: day, week, month, year.
-										esc_html__( 'for %1$s %2$s', 'amrlms' ),
-										// Get correct total time by multiplying interval by number of repeats
-										absint( $course_pricing['interval'] * $course_pricing['repeats'] ),
-										esc_html( $course_pricing['repeat_frequency'] )
-									);
-								}
-							}
-
-							echo '</p>'; // closing '<p class="al-course-pricing al-pricing">'.
-							?>
-						</span>
-						<?php
-					} else {
-						?>
-						<span class="al-course-status-price">
-						<?php
-						if ( ! empty( $course_pricing['price'] ) ) {
-							echo wp_kses_post( amrlms_get_price_formatted( $course_pricing['price'] ) );
-						}
-						?>
-						</span>
-						<span class="al-text al-recurring-duration">
-								<?php
-								if ( ( ! empty( $course_pricing['interval'] ) ) && ( ! empty( $course_pricing['frequency'] ) ) ) {
-									echo sprintf(
-										// translators: Recurring duration message.
-										esc_html_x( 'Every %1$s %2$s', 'Recurring duration message', 'amrlms' ),
-										esc_html( $course_pricing['interval'] ),
-										esc_html( $course_pricing['frequency'] )
-									);
-
-									if ( ( ! empty( $course_pricing['repeats'] ) ) && ( ! empty( $course_pricing['repeat_frequency'] ) ) ) {
-										printf(
-											// translators: placeholders: %1$s Number of times the recurring payment repeats, %2$s Frequency of recurring payments: day, week, month, year.
-											esc_html__( ' for %1$s %2$s', 'amrlms' ),
-											// Get correct total time by multiplying interval by number of repeats
-											absint( $course_pricing['interval'] * $course_pricing['repeats'] ),
-											esc_html( $course_pricing['repeat_frequency'] )
-										);
-									}
-								}
-								?>
-						</span>
-						<?php
-					}
-				}
-			}
 			?>
+			<span class="al-course-status-price">
+				<?php
+				if ( ! empty( $course_pricing['price'] ) ) {
+					$wc_product = function_exists( 'amrlms_get_course_product' ) ? amrlms_get_course_product( $course_id ) : null;
+
+					if ( $wc_product ) {
+						echo wp_kses_post( $wc_product->get_price_html() );
+					} else {
+						echo wp_kses_post( amrlms_get_price_formatted( $course_pricing['price'] ) );
+					}
+				} elseif ( in_array( $course_pricing['type'], array( 'closed', 'free' ), true ) ) {
+					/**
+					 * Filters label to be displayed when there is no price set for a course or it is closed.
+					 *
+					 * @since 3.0.0
+					 *
+					 * @param string $label The label displayed when there is no price.
+					 */
+					$label = apply_filters( 'amrlms_no_price_price_label', ( 'closed' === $course_pricing['type'] ? __( 'Closed', 'amrlms' ) : __( 'Free', 'amrlms' ) ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Late escaped on output
+					echo esc_html( $label );
+				}
+				?>
+			</span>
 			</div>
 
 			<?php
@@ -532,29 +414,21 @@ if ( is_user_logged_in() && isset( $has_access ) && $has_access ) :
 								echo ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Outputs Payment button HTML
 							endif;
 							break;
-						case ( 'paynow' ):
-						case ( 'subscribe' ):
-							$al_payment_buttons = function_exists( 'amrlms_get_course_purchase_button' )
-								? amrlms_get_course_purchase_button( $course_id )
-								: '';
-							echo $al_payment_buttons; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Outputs Button HTML
-
-							/** This filter is documented in themes/al30/templates/modules/infobar/course.php */
-							if (
-								apply_filters( 'amrlms_login_modal', true, $course_id, $user_id )
-								&& ! is_user_logged_in()
-								&& $al_product->can_be_purchased( $user_id )
-							) :
-								echo '<span class="al-text">';
-								if ( ! empty( $al_payment_buttons ) ) {
-									esc_html_e( 'or', 'amrlms' );
-								}
-
-								echo '<a class="al-login-text" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Log In', 'amrlms' ) . '</a></span>';
-							endif;
-							break;
 						case ( 'closed' ):
 							$button = '';
+
+							// Closed products sold via WooCommerce show an add-to-cart (Enroll Now) button.
+							if ( function_exists( 'amrlms_get_course_product' ) && function_exists( 'amrlms_get_product_add_to_cart_link' ) ) {
+								$al_wc_product = amrlms_get_course_product( $course_id );
+								if ( $al_wc_product && $al_wc_product->is_purchasable() ) {
+									$button = sprintf(
+										'<a href="%1$s" data-quantity="1" class="button add_to_cart_button ajax_add_to_cart al-button" rel="nofollow">%2$s</a>',
+										esc_url( amrlms_get_product_add_to_cart_link( $course_id, $al_wc_product ) ),
+										esc_html( amrlms_get_enroll_button_label( $course_id, $al_wc_product ) )
+									);
+								}
+							}
+
 							if ( empty( $button ) ) :
 								echo '<span class="al-text">' . sprintf(
 									// translators: placeholder: course.
@@ -562,8 +436,18 @@ if ( is_user_logged_in() && isset( $has_access ) && $has_access ) :
 									esc_html( amrlms_get_custom_label_lower( 'course' ) )
 								)
 									. '</span>';
-								else :
-									echo $button; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Outputs Button HTML
+							else :
+								echo $button; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Outputs Button HTML
+
+								if (
+									apply_filters( 'amrlms_login_modal', true, $course_id, $user_id )
+									&& ! is_user_logged_in()
+									&& $al_product->can_be_purchased( $user_id )
+								) :
+									echo '<span class="al-text">';
+									esc_html_e( 'or', 'amrlms' );
+									echo '<a class="al-login-text" href="' . esc_url( $login_url ) . '">' . esc_html__( 'Log In', 'amrlms' ) . '</a></span>';
+								endif;
 								endif;
 							break;
 					}

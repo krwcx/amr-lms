@@ -706,66 +706,6 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 		}
 
 		/**
-		 * Save Metabox Settings Field Map Post Values.
-		 * This function maps the external Post keys to the
-		 * internal field keys.
-		 *
-		 * @since 3.0.0
-		 *
-		 * @param array $post_values Array of post values.
-		 */
-		public function get_save_settings_fields_map_form_post_values( $post_values = array() ) {
-			$settings_fields_map = $this->settings_fields_map;
-			if ( ( isset( $post_values['course_price_type'] ) ) && ( ! empty( $post_values['course_price_type'] ) ) ) {
-				if ( 'paynow' === $post_values['course_price_type'] ) {
-					unset( $settings_fields_map['course_price_type_subscribe_price'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_cycle'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_recurring_times'] );
-					unset( $settings_fields_map['course_price_type_subscribe_enrollment_url'] );
-
-					unset( $settings_fields_map['course_price_type_closed_price'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_label'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_url'] );
-					unset( $settings_fields_map['course_trial_price'] );
-					unset( $settings_fields_map['course_trial_duration'] );
-				} elseif ( 'subscribe' === $post_values['course_price_type'] ) {
-					unset( $settings_fields_map['course_price_type_paynow_price'] );
-					unset( $settings_fields_map['course_price_type_paynow_enrollment_url'] );
-
-					unset( $settings_fields_map['course_price_type_closed_price'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_label'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_url'] );
-				} elseif ( 'closed' === $post_values['course_price_type'] ) {
-					unset( $settings_fields_map['course_price_type_subscribe_price'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_cycle'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_recurring_times'] );
-					unset( $settings_fields_map['course_price_type_paynow_price'] );
-					unset( $settings_fields_map['course_trial_price'] );
-					unset( $settings_fields_map['course_trial_duration'] );
-					unset( $settings_fields_map['course_price_type_subscribe_enrollment_url'] );
-
-					unset( $settings_fields_map['course_price_type_paynow_enrollment_url'] );
-				} else {
-					unset( $settings_fields_map['course_price_type_paynow_price'] );
-					unset( $settings_fields_map['course_price_type_paynow_enrollment_url'] );
-
-					unset( $settings_fields_map['course_price_type_subscribe_price'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_cycle'] );
-					unset( $settings_fields_map['course_price_type_subscribe_billing_recurring_times'] );
-					unset( $settings_fields_map['course_paypal_trial_price'] );
-					unset( $settings_fields_map['course_price_type_subscribe_enrollment_url'] );
-
-					unset( $settings_fields_map['course_price_type_closed_price'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_label'] );
-					unset( $settings_fields_map['course_price_type_closed_custom_button_url'] );
-					unset( $settings_fields_map['course_trial_price'] );
-					unset( $settings_fields_map['course_trial_duration'] );
-				}
-			}
-			return $settings_fields_map;
-		}
-
-		/**
 		 * Filter settings values for metabox before save to database.
 		 *
 		 * @since 3.0.0

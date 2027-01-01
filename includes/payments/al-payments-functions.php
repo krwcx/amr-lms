@@ -250,27 +250,6 @@ function amrlms_get_course_price( $course = null, int $user_id = 0 ): array {
 		$pricing['price'] = $wc_product->get_price();
 	}
 
-	// Add subscription data.
-	if ( AMRLMS_PRICE_TYPE_SUBSCRIBE === $pricing['type'] ) {
-		$interval        = intval( amrlms_get_setting( $course->ID, 'course_price_billing_p3' ) );
-		$frequency       = strval( amrlms_get_setting( $course->ID, 'course_price_billing_t3' ) );
-		$repeats         = intval( amrlms_get_setting( $course->ID, 'course_no_of_cycles' ) );
-		$trial_interval  = intval( amrlms_get_setting( $course->ID, 'course_trial_duration_p1' ) );
-		$trial_frequency = strval( amrlms_get_setting( $course->ID, 'course_trial_duration_t1' ) );
-
-		$pricing['interval']      = $interval;
-		$pricing['frequency']     = amrlms_get_grammatical_number_label_for_interval( $interval, $frequency );
-		$pricing['frequency_raw'] = $frequency;
-
-		$pricing['repeats']          = $repeats;
-		$pricing['repeat_frequency'] = empty( $repeats ) ? '' : amrlms_get_grammatical_number_label_for_interval( $repeats, $frequency );
-
-		$pricing['trial_price']         = strval( amrlms_get_setting( $course->ID, 'course_trial_price' ) );
-		$pricing['trial_interval']      = $trial_interval;
-		$pricing['trial_frequency']     = empty( $trial_interval ) ? '' : amrlms_get_grammatical_number_label_for_interval( $trial_interval, $trial_frequency );
-		$pricing['trial_frequency_raw'] = $trial_frequency;
-	}
-
 	/**
 	 * Filters price details for a course.
 	 *
@@ -325,28 +304,6 @@ function amrlms_get_group_price( $group = null, int $user_id = 0 ): array {
 
 	if ( $wc_product ) {
 		$pricing['price'] = $wc_product->get_price();
-	}
-
-	// Add subscription data.
-
-	if ( AMRLMS_PRICE_TYPE_SUBSCRIBE === $pricing['type'] ) {
-		$interval        = intval( amrlms_get_setting( $group->ID, 'group_price_billing_p3' ) );
-		$frequency       = strval( amrlms_get_setting( $group->ID, 'group_price_billing_t3' ) );
-		$repeats         = intval( amrlms_get_setting( $group->ID, 'post_no_of_cycles' ) );
-		$trial_interval  = intval( amrlms_get_setting( $group->ID, 'group_trial_duration_p1' ) );
-		$trial_frequency = strval( amrlms_get_setting( $group->ID, 'group_trial_duration_t1' ) );
-
-		$pricing['interval']      = $interval;
-		$pricing['frequency']     = amrlms_get_grammatical_number_label_for_interval( $interval, $frequency );
-		$pricing['frequency_raw'] = $frequency;
-
-		$pricing['repeats']          = $repeats;
-		$pricing['repeat_frequency'] = empty( $repeats ) ? '' : amrlms_get_grammatical_number_label_for_interval( $repeats, $frequency );
-
-		$pricing['trial_price']         = strval( amrlms_get_setting( $group->ID, 'group_trial_price' ) );
-		$pricing['trial_interval']      = $trial_interval;
-		$pricing['trial_frequency']     = empty( $trial_interval ) ? '' : amrlms_get_grammatical_number_label_for_interval( $trial_interval, $trial_frequency );
-		$pricing['trial_frequency_raw'] = $trial_frequency;
 	}
 
 	/**
