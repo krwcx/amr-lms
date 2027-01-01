@@ -1,0 +1,91 @@
+<wpml-config>
+	<custom-types>
+		<custom-type translate="1">amrlms-courses</custom-type>
+		<custom-type translate="1">amrlms-lessons</custom-type>
+		<custom-type translate="1">amrlms-topic</custom-type>
+		<custom-type translate="1">amrlms-quiz</custom-type>
+		<custom-type translate="1">amrlms-question</custom-type>
+		<custom-type translate="1">amrlms-assignment</custom-type>
+		<custom-type translate="1">amrlms-essays</custom-type>
+		<custom-type translate="1">groups</custom-type>
+		<custom-type translate="1">amrlms-certificates</custom-type>
+		<custom-type translate="0">amrlms-transactions</custom-type>
+	</custom-types>
+	<taxonomies>
+		<taxonomy translate="1">al_course_category</taxonomy>
+		<taxonomy translate="1">al_course_tag</taxonomy>
+		<taxonomy translate="1">al_lesson_category</taxonomy>
+		<taxonomy translate="1">al_lesson_tag</taxonomy>
+		<taxonomy translate="1">al_topic_category</taxonomy>
+		<taxonomy translate="1">al_topic_tag</taxonomy>
+		<taxonomy translate="1">al_quiz_category</taxonomy>
+		<taxonomy translate="1">al_quiz_tag</taxonomy>
+		<taxonomy translate="1">al_group_category</taxonomy>
+		<taxonomy translate="1">al_group_tag</taxonomy>
+	</taxonomies>
+	<custom-fields>
+		<custom-field action="ignore">course_id</custom-field>
+		<custom-field action="ignore">lesson_id</custom-field>
+		<custom-field action="ignore">course_price_billing_p3</custom-field>
+		<custom-field action="ignore">course_price_billing_t3</custom-field>
+		<custom-field action="ignore">course_sections</custom-field>
+		<custom-field action="ignore">al_course_steps</custom-field>
+		<custom-field action="ignore">course_access_list</custom-field>
+		<custom-field action="ignore">quiz_pro_id</custom-field>
+		<custom-field action="ignore">al_course_steps_dirty</custom-field>
+		<custom-field action="ignore">al_auto_enroll_group_courses</custom-field>
+		<custom-field action="ignore">question_pro_id</custom-field>
+		<custom-field action="ignore">course_points</custom-field>
+		<custom-field action="ignore">al_quiz_questions</custom-field>
+		<custom-field action="ignore">al_quiz_questions_dirty</custom-field>
+		<custom-field action="ignore">amrlms_certificate_options</custom-field>
+		<custom-field action="ignore">question_id</custom-field>
+		<custom-field action="ignore">al_essay_grading_response</custom-field>
+		<custom-field action="ignore">question_points</custom-field>
+		<custom-field action="ignore">question_type</custom-field>
+		<custom-field action="ignore">question_pro_id</custom-field>
+		<custom-field action="ignore">question_pro_category</custom-field>
+		<custom-field action="ignore">_amrlms-courses</custom-field>
+		<custom-field action="ignore">_amrlms-lessons</custom-field>
+		<custom-field action="ignore">_amrlms-topic</custom-field>
+		<custom-field action="ignore">_amrlms-quiz</custom-field>
+		<custom-field action="ignore">_amrlms-question</custom-field>
+	</custom-fields>
+	<admin-texts>
+		<key name="amrlms_cpt_options" >
+			<key name="modules" >
+				<key name="amrlms-courses_options" >
+					<key name="amrlms-courses_paypal_country" />
+					<key name="amrlms-courses_paypal_cancelurl" />
+					<key name="amrlms-courses_paypal_returnurl" />
+					<key name="amrlms-courses_paypal_notifyurl" />
+				</key>
+			</key>
+		</key>
+		<key name="amrlms_settings_custom_labels" >
+			<key name="course" />
+			<key name="courses" />
+			<key name="lesson" />
+			<key name="lessons" />
+			<key name="topic" />
+			<key name="topics" />
+			<key name="quiz" />
+			<key name="quizzes" />
+			<key name="question" />
+			<key name="questions" />
+			<key name="group" />
+			<key name="groups" />
+			<key name="button_take_this_course" />
+			<key name="button_take_this_group" />
+			<key name="button_mark_complete" />
+			<key name="button_click_here_to_continue" />
+		</key>
+		<key name="amrlms_settings_registration_fields" >
+			<key name="username_label" />
+			<key name="email_label" />
+			<key name="first_name_label" />
+			<key name="last_name_label" />
+			<key name="password_label" />
+		</key>
+	</admin-texts>
+</wpml-config>

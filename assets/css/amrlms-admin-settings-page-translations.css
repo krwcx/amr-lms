@@ -1,0 +1,71 @@
+.wrap-al-translations {
+}
+
+.wrap-al-translations table.al-installed-translations th {
+	font-weight: bold;
+}
+
+.wrap-al-translations table.al-installed-translations th.column-locale {
+	width: 10%;
+}
+
+.wrap-al-translations table.al-installed-translations th.column-title {
+	width: 30%;
+}
+
+.wrap-al-translations table.al-installed-translations th.column-actions-local {
+	width: 30%;
+}
+
+.wrap-al-translations table.al-installed-translations th.column-actions-remote {
+	width: 30%;
+}
+
+.wrap-al-translations table.al-installed-translations td.column-actions-local a {
+	margin-right: 5px;
+}
+
+.wrap-al-translations table.al-installed-translations td.column-actions-remote a {
+	margin-right: 5px;
+}
+
+.wrap-al-translations table.al-installed-translations td.column-actions-local span.al-translation-mtime {
+	margin-top: 5px;
+}
+
+.wrap-al-translations table.al-installed-translations td.column-actions-local a span.dashicons-download,
+.wrap-al-translations table.al-installed-translations td.column-actions-remote a span.dashicons-trash,
+a.amrlms-translations-pot-file span.dashicons-download {
+	margin-top: 4px;
+}
+
+/*
+#amrlms-translations-available {
+	width: 100%;
+}
+
+#amrlms-translations-available #amrlms-translations-available-items {
+	width: 50%;
+}
+
+#amrlms-translations-available #amrlms-translations-details {
+	width: 50%;
+}
+*/
+
+.amrlms-settings-page-wrap #publishing-action {
+	width: 100%;
+}
+
+.amrlms-settings-page-wrap #publishing-action p.amrlms-translations-last-update span.label {
+	font-weight: bold;
+}
+
+.amrlms-settings-page-wrap .error {
+	color: red;
+}
+
+.amrlms-settings-page-wrap a.amrlms-translations-install {
+	padding: 5px 10px;
+	display: none;
+}

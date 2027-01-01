@@ -1,0 +1,68 @@
+body.amrlms-cpt.amrlms-embed-responsive .al-video {
+	position: relative;
+	padding-bottom: 56.25%;
+	/* padding-top: 30px; */
+	height: 0;
+	overflow: hidden;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .al-video iframe,
+body.amrlms-cpt.amrlms-embed-responsive .al-video object,
+body.amrlms-cpt.amrlms-embed-responsive .al-video embed,
+body.amrlms-cpt.amrlms-embed-responsive .al-video video,
+body.amrlms-cpt.amrlms-embed-responsive .al-video div.wp-video {
+	top: 0;
+	left: 0;
+	width: 100% !important;
+	height: 100%;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .al-video iframe {
+	position: absolute;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .al-video[data-video-provider="vooplayer"] iframe {
+	position: unset;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .al-video[data-video-provider="vooplayer"] .spotlightr-id iframe {
+	position: absolute;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .wp-video,
+body.amrlms-cpt.amrlms-embed-responsive video.wp-video-shortcode,
+body.amrlms-cpt.amrlms-embed-responsive .mejs-container.mejs-video,
+body.amrlms-cpt.amrlms-embed-responsive .mejs-overlay.mejs-video.load {
+	width: 100% !important;
+	height: 100% !important;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .mejs-container.mejs-video {
+	padding-top: 56.25%;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .wp-video,
+body.amrlms-cpt.amrlms-embed-responsive video.wp-video-shortcode {
+	max-width: 100% !important;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive video.wp-video-shortcode {
+	position: relative;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .mejs-container.mejs-video .mejs-mediaelement {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+}
+
+body.amrlms-cpt.amrlms-embed-responsive .mejs-container.mejs-video .mejs-overlay-play {
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	width: auto !important;
+	height: auto !important;
+}

@@ -1,0 +1,1613 @@
+.amrlms-settings-page-wrap .error,
+.amrlms-settings-page-wrap .error a {
+	color: red;
+}
+
+a.amrlms-description-link {
+	color: #000;
+	text-decoration: none;
+}
+
+span.amrlms-description {
+	display: none;
+}
+
+.amrlms_options .amrlms_input p.al-clear {
+  margin: 0;
+  line-height: 0;
+}
+
+.amrlms_options .al-setting-fieal-sub {
+	padding-top: 5px;
+}
+
+.amrlms_options .al-setting-fieal-sub input[type="button"] {
+	margin-left: 5px;
+}
+
+.al-metabox-description p {
+  margin: 5px 0 0 0;
+  color: #666;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.amrlms_options .amrlms_option_label .descripton { /* cspell:disable-line */
+  clear: both;
+  display: block;
+  float: right;
+  font-weight: normal;
+  text-align: right;
+}
+
+.amrlms_options .al-settings-sub-level-1 .amrlms_input {
+  margin-right: 10px;
+  padding-right: 10px;
+  position: relative;
+  border-right: 1px solid #ccc;
+}
+
+.amrlms_options .al-settings-sub-level-1 .al-settings-sub-level-2 {
+  margin-right: 10px;
+  padding-right: 5px;
+  border-right: 1px solid #ccc;
+}
+
+.amrlms_options .al-settings-sub-level-1 .al-settings-sub-level-2 .amrlms_input .amrlms_option_label {
+    /* max-width: 279px; */
+    width: calc(38% - 1px);
+    max-width: calc(300px - 10px);
+}
+
+.amrlms_options .al-settings-inner .amrlms_input {
+  margin-right: 25px;
+  padding-right: 20px;
+  border-right: 1px solid #ccc;
+}
+
+.amrlms_options .al-settings-inner .amrlms_input .amrlms_option_label {
+  margin-left: 0px;
+  margin-right: 0px;
+  padding-left: 0px;
+	width: 30%;
+	min-width: none;
+	max-width: none;
+}
+
+.amrlms_options .al-settings-inner .amrlms_input .amrlms_option_label.amrlms_option_label_full,
+.amrlms_options .amrlms_input .amrlms_option_label.amrlms_option_label_full {
+	width: 100%;
+}
+
+.amrlms_options .al-settings-inner .amrlms_input .amrlms_option_input {
+  width: 65%;
+  min-width: 120px;
+  max-width: none;
+}
+
+.amrlms_options .al-settings-inner .amrlms_input .amrlms_option_input.amrlms_option_input_full,
+.amrlms_options .amrlms_option_input.amrlms_option_input_full {
+  width: 100%;
+}
+
+.amrlms_options .amrlms_input_type_quiz-custom-fields .amrlms_option_input.amrlms_option_input_full {
+  float: none;
+}
+
+/* Settings Fields CSS */
+/* Switch toggle CSS */
+
+.amrlms_options .al-switch-wrapper {
+  display: flex;
+  margin-top: 5px;
+}
+
+.amrlms_options .al-switch {
+  margin-left: 16px;
+  position: relative;
+}
+
+.amrlms_options .al-switch__input {
+  border: none;
+  height: 100%;
+  right: 0;
+  margin: 0;
+  opacity: 0;
+  padding: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  z-index: 1;
+}
+
+.amrlms_options .al-switch__track {
+  background-color: #fff;
+  border-radius: 9px;
+  border: 2px solid #6c7781;
+  box-sizing: border-box;
+  content: "";
+  display: inline-block;
+  height: 18px;
+  transition: .2s background ease, .2s border ease;
+  vertical-align: top;
+  width: 36px;
+}
+
+.amrlms_options .al-switch__thumb {
+  background-color: #6c7781;
+  border-radius: 50%;
+  border: 5px solid #6c7781;
+  box-sizing: border-box;
+  display: block;
+  height: 10px;
+  right: 4px;
+  position: absolute;
+  top: 4px;
+  transition: .1s transform ease;
+  width: 10px;
+}
+
+.amrlms_options .al-switch__on-off {
+  border-radius: 100%;
+  border: 2px solid #6c7781;
+  box-sizing: border-box;
+  display: block;
+  height: 6px;
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  width: 6px;
+}
+
+.amrlms_options .al-switch__input:checked ~ .al-switch__track {
+  background-color: #009ad1;
+  border-color: #009ad1;
+}
+
+.amrlms_options .al-switch__input:checked ~ .al-switch__thumb {
+  background-color: #fff;
+  border-width: 0;
+  transform: translateX(-18px);
+}
+
+.amrlms_options .al-switch__input:checked ~ .al-switch__on-off {
+  background-color: #fff;
+  border-radius: 0;
+  border: 0;
+  height: 6px;
+  right: 8px;
+  left: auto;
+  width: 2px;
+}
+
+.amrlms_options .al-switch__input:focus ~ .al-switch__track {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #6c7781;
+  outline-offset: 2px;
+  outline: 2px solid transparent;
+}
+
+.amrlms_options .al-switch__input:hover ~ .al-switch__track {
+  border-color: #009ad1;
+}
+
+.amrlms_options .al-switch__input:checked:hover ~ .al-switch__track {
+  background-color: #6c7781;
+  border-color: #6c7781;
+}
+
+.amrlms_options .al-switch.-disabled ~ label,
+.amrlms_options .al-switch__input[disabled="disabled"] {
+  pointer-events: none;
+}
+
+.amrlms_options .al-switch__input[disabled="disabled"] {
+  opacity: 0 !important;
+}
+
+.amrlms_options .al-switch__input[disabled="disabled"] ~ .al-switch__track {
+  opacity: 0.5;
+}
+
+/* Radio CSS*/
+
+.amrlms_options .al-radio-input {
+  border: 0;
+  clip-path: inset(50%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  word-wrap: normal !important;
+}
+
+.amrlms_options .al-radio-input__label {
+  margin-left: 16px;
+}
+
+.amrlms_options .al-radio-input__label:before {
+  border-radius: 100%;
+  border: 2px solid #6c7781;
+  box-sizing: border-box;
+  content: "";
+  display: inline-block;
+  height: 16px;
+  margin-left: 10px;
+  vertical-align: middle;
+  width: 16px;
+}
+
+.amrlms_options .al-radio-input__label > span {
+  vertical-align: middle;
+  font-weight: 700;
+  color: #5F5F5F;
+}
+
+.amrlms_options .al-radio-input:checked + .al-radio-input__label:before {
+  background-color: #009ad1;
+  box-shadow: inset 0 0 0 2px #fff;
+}
+
+.amrlms_options .al-radio-input:checked:focus + .al-radio-input__label:before {
+  box-shadow: inset 0 0 0 2px #fff, 0 0 0 2px #fff, 0 0 0 3px #6c7781;
+}
+
+.amrlms_options .al-radio-input:focus + .al-radio-input__label:before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #6c7781;
+  outline-offset: 2px;
+  outline: 2px solid transparent;
+}
+
+.amrlms_options .al-radio-input:hover + .al-radio-input__label:before {
+  border-color: #009ad1;
+}
+
+.amrlms_options .al-radio-input[disabled="disabled"],
+.amrlms_options .al-radio-input[disabled="disabled"] + .al-radio-input__label {
+  pointer-events: none;
+}
+
+.amrlms_options .al-radio-input[disabled="disabled"] + .al-radio-input__label:before {
+  opacity: 0.5;
+}
+
+.amrlms_options .al-radio-description {
+  color: #666;
+  padding-right: 25px;
+}
+
+/* Checkbox CSS*/
+
+.amrlms_options .al-checkbox-input {
+  border: 0;
+  clip-path: inset(50%);
+  clip: rect(1px, 1px, 1px, 1px);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  width: 1px;
+  word-wrap: normal !important;
+}
+
+.amrlms_options .al-checkbox-input__label {
+  margin-left: 16px;
+}
+
+.amrlms_options .al-checkbox-input__label:before {
+  border: 2px solid #6c7781;
+  box-sizing: border-box;
+  content: "";
+  display: inline-block;
+  height: 16px;
+  margin-left: 10px;
+  vertical-align: middle;
+  width: 16px;
+}
+
+.amrlms_options .al-checkbox-input__label > span {
+  vertical-align: middle;
+}
+
+.amrlms_options .al-checkbox-input:checked + .al-checkbox-input__label:before {
+  align-items: center;
+  color: #646464;
+  content: "\2713";
+  display: inline-flex;
+  justify-content: center;
+  font-weight: 900;
+}
+
+.amrlms_options .al-checkbox-input:focus + .al-checkbox-input__label:before {
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px #6c7781;
+  outline-offset: 2px;
+  outline: 2px solid transparent;
+}
+
+.amrlms_options .al-checkbox-input:hover + .al-checkbox-input__label:before {
+  border-color: #009ad1;
+}
+
+.amrlms_options .al-checkbox-input[disabled="disabled"],
+.amrlms_options .al-checkbox-input[disabled="disabled"] + .al-checkbox-input__label {
+  pointer-events: none;
+}
+
+.amrlms_options .al-checkbox-input[disabled="disabled"] + .al-checkbox-input__label:before {
+  opacity: 0.5;
+}
+
+.amrlms_options  .amrlms_option_input p.amrlms-section-fieal-checkbox-p {
+  margin: 3px 0 0 0;
+  padding: 0;
+}
+
+/* Text Input CSS */
+.amrlms_options .amrlms-section-fieal-text,
+.amrlms_options .amrlms-section-fieal-password {
+  border-radius: 2px;
+  border: 1px solid #ddd;
+  box-shadow: none;
+  box-sizing: border-box;
+  font-size: 14px;
+  padding: 5px 7px;
+  width: 100%;
+}
+
+.amrlms_options .amrlms-section-fieal-number.-medium,
+.amrlms_options .amrlms-section-fieal-text.-medium,
+.amrlms_options .amrlms-section-fieal-url.-medium {
+  width: 50%;
+}
+
+.amrlms_options .amrlms-section-fieal-number.-small,
+.amrlms_options .amrlms-section-fieal-text.-small,
+.amrlms_options .amrlms-section-fieal-url.-small {
+  width: 100px;
+}
+
+.amrlms_options .amrlms-section-fieal-number:focus,
+.amrlms_options .amrlms-section-fieal-text:focus {
+  border-color: #009ad1;
+  outline: 0;
+}
+
+.amrlms_options .amrlms-section-fieal-number:hover,
+.amrlms_options .amrlms-section-fieal-text:hover,
+.amrlms_options .amrlms-section-fieal-url:hover {
+  border-color: #999;
+}
+
+.amrlms_options .amrlms-section-fieal-number.full-text,
+.amrlms_options .amrlms-section-fieal-text.full-text,
+.amrlms_options .amrlms-section-fieal-url.full-text {
+  width: 100%;
+}
+
+.amrlms_options span.amrlms_settings_fieal_text_prefix.-medium {
+  width: 75%;
+  display: inline-block;
+  padding-top: 0px;
+  padding-bottom: 0px;
+  color: rgba(51,51,51,.5);
+}
+
+.amrlms_options span.amrlms_settings_fieal_text_prefix input[type="text"] {
+  width: max-content;
+  border: 0px;
+  padding-right: 0px;
+  padding-bottom: 8px;
+}
+
+/* Select CSS */
+
+.amrlms_options .al-select {
+  background-color: #fff;
+  border-radius: 3px;
+  border: 1px solid #ccc;
+  display: inline-block;
+  overflow: hidden;
+  position: relative;
+  vertical-align: middle;
+  width: 100%;
+  max-width: 450px;
+}
+
+.amrlms_options .al-select:after {
+  border: 5px solid transparent;
+  border-bottom: 0;
+  border-top-color: black;
+  content: "";
+  height: 0;
+  pointer-events: none;
+  position: absolute;
+  left: 5px;
+  speak: none;
+  top: 50%;
+  transform: translate(0,-50%);
+  width: 0;
+}
+
+.amrlms_options .al-select-multiple:after,
+.amrlms_options .al-select2:after {
+  border: none;
+}
+
+.select2-container--amrlms .select2-selection--single .select2-selection__rendered {
+    color: #72777c !important;
+}
+
+.select2-container--amrlms .select2-results__option--highlighted[aria-selected] {
+    background-color: #009ad1  !important;
+}
+
+.amrlms_options .al-select-multiple.al-select2 .select2-container .select2-selection__rendered > *:first-child.select2-search--inline {
+width: 100% !important;
+}
+
+.amrlms_options .al-select-multiple.al-select2 .select2-container .select2-selection__rendered > *:first-child.select2-search--inline .select2-search__field {
+width: 100% !important;
+}
+
+.amrlms_options .al-select-multiple.al-select2 .select2-container li {
+  margin-bottom: 0;
+}
+
+.amrlms_options .select2-container .select2-search--inline .select2-search__field {
+  margin-top: 3px;
+  margin-bottom: 2px;
+}
+
+.amrlms_options .al-select select {
+  -moz-appearance: none;
+  -webkit-appearance: inherit;
+  appearance: none;
+  background: none;
+  border: 0;
+  font-size: 14px;
+  height: 100%;
+  margin: 0;
+  padding: 5px 10px;
+  width: 100%;
+  max-width: 100%;
+  /* width: 110% \9; */
+  z-index: 2;
+}
+
+.amrlms_options .al-select select:focus {
+  box-shadow: inset 0 0 0 1px #6c7781;
+}
+
+.amrlms_options .al-select select::-ms-expand {
+  display: none;
+}
+
+.amrlms_options .al-select select:-moz-focusring {
+  text-shadow: $select--focus-ring--text-shadow;
+}
+
+.amrlms_options .al-select select option {
+  border: 0;
+  width: 100%;
+}
+
+.amrlms_options .al-select2 .select2-container--amrlms {
+    width: 100% !important;
+    max-width: 450px;
+    height: 100%;
+}
+
+.amrlms_options .al-select2 .select2-container--amrlms .select2-selection--single {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  height: 100%;
+  border: 0px;
+}
+
+.amrlms_options .al-select2 .select2-container--amrlms .select2-selection--single .select2-selection__arrow {
+  height: 100%;
+}
+
+.amrlms_options .al-select2 .select2-container--amrlms .select2-selection--single .select2-selection__arrow b {
+  border-top-color: inherit;
+}
+
+.amrlms_options .select2-container--amrlms .select2-selection--multiple {
+    border: 0px solid #aaa !important;
+}
+.amrlms_options .select2-container .select2-search--inline .select2-search__field {
+    padding-top: 5px !important;
+    color: #444 !important;
+}
+
+/* Select2 Post Type listing selectors */
+body.edit-php .tablenav.top .select2-container--amrlms,
+body.users-php .tablenav.top .select2-container--amrlms {
+  margin-left: 6px;
+  margin-right: 1px;
+  font-size: 14px;
+	line-height: 2;
+	color: #646464;
+	border-color: #969696;
+	box-shadow: none;
+	border-radius: 3px;
+	min-height: 30px;
+	max-width: 25rem;
+	-webkit-appearance: none;
+  color: #646464 !important;
+	cursor: pointer;
+  vertical-align: middle;
+  float: right;
+}
+
+body.edit-php .tablenav.top .select2-container--amrlms .select2-selection--single,
+body.users-php .tablenav.top .select2-container--amrlms .select2-selection--single {
+  height: 30px;
+  box-shadow: 0 0 0 transparent;
+	border-radius: 4px;
+	border: 1px solid #969696;
+	background-color: #fff;
+	color: #646464 !important;
+	background: #fff url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2220%22%20height%3D%2220%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M5%206l5%205%205-5%202%201-7%207-7-7%202-1z%22%20fill%3D%22%23555%22%2F%3E%3C%2Fsvg%3E') no-repeat left 5px top 55%; /* cspell:disable-line -- url. */
+  background-size: 16px 16px;
+}
+
+body.edit-php .tablenav.top .select2-container--amrlms .select2-selection--single .select2-selection__placeholder,
+body.users-php .tablenav.top .select2-container--amrlms .select2-selection--single .select2-selection__placeholder {
+  color: #646464 !important;
+}
+
+/* Hide the default */
+body.edit-php .tablenav.top .select2-container--amrlms .select2-selection--single .select2-selection__arrow,
+body.users-php .tablenav.top .select2-container--amrlms .select2-selection--single .select2-selection__arrow {
+  display: none;
+}
+
+.amrlms_options .amrlms_option_div p.al-radio-input-wrapper {
+  margin-bottom: 1px;
+}
+
+.amrlms_options .amrlms_input textarea {
+	color: #515151;
+
+	margin: 0px;
+	font-size: 14px;
+	line-height: 25px;
+	width: 100%;
+}
+
+.amrlms_options .amrlms_input > .amrlms_input:first-child {
+  margin-top: 20px;
+}
+
+.amrlms_options .amrlms_option_input  p {
+  margin-top: 0;
+}
+
+.amrlms_options .amrlms_option_label {
+  box-sizing: border-box;
+  flex: 1 0 100%;
+  font-weight: 700;
+  margin-bottom: 10px;
+  padding-left: 0px;
+}
+
+.amrlms_options .amrlms_option_input {
+  flex: 1 0 100%;
+  margin-bottom: 10px;
+}
+
+.amrlms_options .amrlms_option_div select[multiple] {
+  width: 100%;
+  min-height: 100px;
+}
+
+.amrlms_options .al-settings-sub.al-settings-sub-state-closed,
+.amrlms_options .al-settings-inner-state-closed,
+ .amrlms_options .al-theme-settings-section-state-closed {
+  display: none;
+}
+
+.amrlms_options .al-settings-sub.al-settings-sub-state-open,
+.amrlms_options .al-settings-inner-state-open
+.amrlms_options .al-theme-settings-section-state-open {
+  display: block;
+}
+
+.amrlms_options .al-settings-sub-advanced .amrlms_input {
+  margin-right: 1px;
+  border-right: 1px solid #ccc;
+}
+
+.amrlms_options .al-settings-sub-advanced .al-settings-sub-advanced-inner-state-closed {
+  display: none;
+}
+
+.amrlms_options .al-settings-sub-advanced .al-settings-sub-advanced-inner-state-open {
+  display: block;
+}
+
+.amrlms_options .al-settings-sub-advanced .al-settings-sub-advanced-inner .amrlms_option_label {
+  width: auto;
+}
+
+.amrlms_options .al-settings-sub-advanced .al-settings-sub-advanced-inner .amrlms_option_input {
+  width: auto;
+}
+
+.amrlms_options .tooltip ,
+.al_question_title_custom .tooltip {
+  position: relative;
+  display: inline-block;
+  opacity: 1;
+}
+
+/* Tooltip text */
+.amrlms_options .tooltip .tooltiptext,
+.al_question_title_custom .tooltip .tooltiptext {
+  visibility: hidden;
+  width: 180px;
+  background-color: #009ad1 /* #1e8cbe */;
+  color: #fff;
+  text-align: center;
+  padding: 5px;
+  border-radius: 6px;
+  margin-right: -90px; /* Use half of the width (120/2 = 60), to center the tooltip */
+  bottom: 100%;
+  right: 50%;
+  margin-bottom: 5px;
+
+  /* Position the tooltip text - see examples below! */
+  position: absolute;
+  z-index: 9991; /* Admin sidebar is at z-index 9990, so this needs to be higher. */
+}
+
+/* Show the tooltip text when you mouse over the tooltip container */
+.amrlms_options .tooltip:hover .tooltiptext,
+.al_question_title_custom .tooltip:hover .tooltiptext {
+  visibility: visible;
+}
+
+/* Tooltip top of element */
+
+/* Arrow */
+.amrlms_options .tooltip .tooltiptext::after,
+.al_question_title_custom .tooltip .tooltiptext::after {
+  content: " ";
+  position: absolute;
+  top: 100%; /* At the bottom of the tooltip */
+  right: 50%;
+  margin-right: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: #009ad1 transparent transparent transparent;
+}
+
+/**
+ * Quiz Custom Fields style
+ */
+
+ .amrlms_options .form_table_wrapper {
+   margin-top: 0px;
+   padding: 0px;
+   border: 0px solid #C2C2C2;
+ }
+
+.amrlms_options  .form_table_wrapper table {
+  border-collapse: collapse;
+}
+
+/* Line item CSS */
+
+.amrlms_options .form_table_wrapper #form_add {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg width='256' height='256' viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23007cba' d='M185.066 128c0 3.534-2.866 6-6.4 6H134v44.666c0 3.534-2.467 6.399-6 6.399-3.534 0-6-2.865-6-6.399V134H77.332c-3.535 0-6.4-2.466-6.4-6s2.866-6 6.4-6H122V77.331c0-3.534 2.466-6.4 6-6.4 3.533 0 6 2.866 6 6.4V122h44.666c3.534 0 6.4 2.466 6.4 6zM256 128C256 57.42 198.58 0 128 0S0 57.42 0 128s57.42 128 128 128 128-57.42 128-128zm-12.8 0c0 63.521-51.679 115.2-115.2 115.2-63.522 0-115.2-51.679-115.2-115.2C12.8 64.478 64.478 12.8 128 12.8c63.521 0 115.2 51.678 115.2 115.2z' fill-rule='nonzero'%3E%3C/path%3E%3C/svg%3E"); /* cspell:disable-line -- url. */
+  background-position: center right 3px;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  border: 0;
+  color: #646464;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 30px 5px 10px;
+  box-shadow: none;
+}
+
+.amrlms_options .form_table_wrapper #form_add:hover {
+  background-image: url("data:image/svg+xml,%3Csvg width='256' height='256' viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%2311a0d2' d='M185.066 128c0 3.534-2.866 6-6.4 6H134v44.666c0 3.534-2.467 6.399-6 6.399-3.534 0-6-2.865-6-6.399V134H77.332c-3.535 0-6.4-2.466-6.4-6s2.866-6 6.4-6H122V77.331c0-3.534 2.466-6.4 6-6.4 3.533 0 6 2.866 6 6.4V122h44.666c3.534 0 6.4 2.466 6.4 6zM256 128C256 57.42 198.58 0 128 0S0 57.42 0 128s57.42 128 128 128 128-57.42 128-128zm-12.8 0c0 63.521-51.679 115.2-115.2 115.2-63.522 0-115.2-51.679-115.2-115.2C12.8 64.478 64.478 12.8 128 12.8c63.521 0 115.2 51.678 115.2 115.2z' fill-rule='nonzero'%3E%3C/path%3E%3C/svg%3E"); /* cspell:disable-line -- url. */
+  color: #009ad1;
+}
+
+.amrlms_options .form_table_wrapper .form_move {
+  text-decoration: none;
+}
+
+.amrlms_options .form_table_wrapper .form_delete {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg aria-hidden='true' role='img' focusable='false' class='dashicon dashicons-dismiss' xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%23a00' d='M10 2c4.42 0 8 3.58 8 8s-3.58 8-8 8-8-3.58-8-8 3.58-8 8-8zm5 11l-3-3 3-3-2-2-3 3-3-3-2 2 3 3-3 3 2 2 3-3 3 3z'%3E%3C/path%3E%3C/svg%3E"); /* cspell:disable-line -- url. */
+  background-position: center right 3px;
+  background-repeat: no-repeat;
+  border: 0;
+  color: #a00;
+  cursor: pointer;
+  font-weight: 700;
+  margin: 0;
+  opacity: 0;
+  padding: 5px 30px 5px 10px;
+  transition: opacity .1s;
+  visibility: hidden;
+}
+
+.amrlms_options .form_table_wrapper .form_delete:hover {
+  color: red;
+}
+
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr:hover .form_delete {
+  opacity: 1;
+  visibility: visible;
+}
+
+.amrlms_options .form_table_wrapper thead tr th,
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr td {
+  padding: 10px 5px;
+  transition: box-shadow .1s;
+}
+
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr:hover td {
+  box-shadow: 0 1px 0 0 #009ad1, 0 -1px 0 0 #009ad1;
+}
+
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr:hover td:first-of-type {
+  box-shadow: 0 1px 0 0 #009ad1, 0 -1px 0 0 #009ad1, 1px 0 0 0 #009ad1;
+}
+
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr:hover td:last-of-type {
+  box-shadow: 0 1px 0 0 #009ad1, 0 -1px 0 0 #009ad1, -1px 0 0 0 #009ad1;
+}
+
+.amrlms_options .form_table_wrapper tbody.ui-sortable tr td:first-of-type {
+  text-align: center;
+}
+
+.amrlms_options .form_table_wrapper .al-select.-field select {
+  padding: 0 10px;
+}
+
+.amrlms_options .form_table_wrapper #form_table thead th {
+  text-transform: uppercase;
+}
+
+.amrlms_options .form_table_wrapper #form_add_wrapper {
+  margin-top: 10px;
+  margin-right: 10px;
+}
+
+
+/**
+Quiz Edit Result Text lists
+*/
+
+#amrlms-quiz-resultList ul#resultList {
+  width: 100%;
+}
+
+#amrlms-quiz-resultList ul#resultList li {
+
+  padding: 5px;
+  border: 1;
+  border: 1px dotted;
+}
+
+#amrlms-quiz-resultList ul#resultList li .resultHeader {
+
+  margin-bottom: 5px;
+  padding: 10px;
+  background-color:#ebebeb;
+}
+
+#amrlms-quiz-resultList input.addResult {
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg width='256' height='256' viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%23007cba' d='M185.066 128c0 3.534-2.866 6-6.4 6H134v44.666c0 3.534-2.467 6.399-6 6.399-3.534 0-6-2.865-6-6.399V134H77.332c-3.535 0-6.4-2.466-6.4-6s2.866-6 6.4-6H122V77.331c0-3.534 2.466-6.4 6-6.4 3.533 0 6 2.866 6 6.4V122h44.666c3.534 0 6.4 2.466 6.4 6zM256 128C256 57.42 198.58 0 128 0S0 57.42 0 128s57.42 128 128 128 128-57.42 128-128zm-12.8 0c0 63.521-51.679 115.2-115.2 115.2-63.522 0-115.2-51.679-115.2-115.2C12.8 64.478 64.478 12.8 128 12.8c63.521 0 115.2 51.678 115.2 115.2z' fill-rule='nonzero'%3E%3C/path%3E%3C/svg%3E"); /* cspell:disable-line -- url. */
+  background-position: center right 3px;
+  background-repeat: no-repeat;
+  background-size: 16px 16px;
+  border: 0;
+  color: #646464;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 700;
+  padding: 5px 30px 5px 10px;
+}
+
+#amrlms-quiz-resultList ul#resultList li input.deleteResult {
+  float: left;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg aria-hidden='true' role='img' focusable='false' class='dashicon dashicons-dismiss' xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20'%3E%3Cpath fill='%23a00' d='M10 2c4.42 0 8 3.58 8 8s-3.58 8-8 8-8-3.58-8-8 3.58-8 8-8zm5 11l-3-3 3-3-2-2-3 3-3-3-2 2 3 3-3 3 2 2 3-3 3 3z'%3E%3C/path%3E%3C/svg%3E"); /* cspell:disable-line -- url. */
+  background-position: center right 3px;
+  background-repeat: no-repeat;
+  border: 0;
+  color: #a00;
+  cursor: pointer;
+  font-weight: 700;
+  margin: 0;
+  opacity: 0;
+  padding: 5px 30px 5px 10px;
+  transition: opacity .1s;
+  visibility: hidden;
+}
+
+#amrlms-quiz-resultList ul#resultList li:hover input.deleteResult {
+  opacity: 1;
+  visibility: visible;
+}
+
+#amrlms-quiz-resultList #resultList li .expand-arrow {
+  cursor: pointer;
+  margin-top: 3px;
+  float: left;
+}
+
+#amrlms-quiz-resultList #resultList li .expand-arrow-up svg {
+  transform: rotate(-180deg);
+}
+
+.amrlms_options .amrlms_option_label .descripton p { /* cspell:disable-line -- used everywhere. */
+  margin-bottom: 0;
+}
+
+.amrlms_options .amrlms_option_input_full {
+  margin-right: 0;
+  margin-left: 0;
+}
+
+
+.amrlms_navigation_questions_list ul.amrlms-quiz-questions li a {
+  font-weight: normal;
+  text-decoration: none !important;
+}
+.amrlms_navigation_questions_list ul.amrlms-quiz-questions li.al-question-overview-widget-item-current a {
+  font-weight: 700;
+}
+
+.amrlms_navigation_questions_list .al-question-overview-widget-add {
+  font-weight: 700;
+  text-decoration: none !important;
+}
+
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_toplistDataAddBlock_field,
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_associated_settings_field,
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_emailNotification_field,
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_timeLimitCookie_field,
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_toplistDataShowIn_field,
+.amrlms_options #amrlms-quiz-admin-data-handling-settings_statisticsIpLock_field,
+.amrlms_options #amrlms-quiz-display-content-settings_showMaxQuestion_field,
+.amrlms_options #amrlms-quiz-display-content-settings_showMaxQuestionValue_field,
+.amrlms_options #amrlms-quiz-display-content-settings_quizModus_multiple_questionsPerPage_field,
+.amrlms_options #amrlms-quiz-results-options_resultText_field,
+.amrlms_options #amrlms-quiz-display-content-settings_quizModus_single_feedback_field {
+  border-right: none;
+  margin-right: 0;
+  padding-right: 0;
+}
+
+.amrlms_options #amrlms-course-access-settings_course_access_list_field,
+.amrlms_options #amrlms-course-display-content-settings_course_materials_field,
+.amrlms_options #amrlms-lesson-display-content-settings_lesson_materials_field,
+.amrlms_options #amrlms-topic-display-content-settings_topic_materials_field,
+.amrlms_options #amrlms-lesson-display-content-settings_lesson_assignment_points_amount_field,
+.amrlms_options #amrlms-topic-display-content-settings_lesson_assignment_points_amount_field,
+.amrlms_options #amrlms-quiz-display-content-settings_quiz_materials_field,
+.amrlms_options #amrlms-quiz-display-content-settings_showMaxQuestionValue_field,
+.amrlms_options #amrlms-quiz-display-content-settings_quizModus_single_back_button_field {
+  border-right: none;
+}
+
+.amrlms_options #amrlms-lesson-access-settings_visible_after_field,
+.amrlms_options #amrlms-lesson-access-settings_visible_after_specific_date_field,
+.amrlms_options #amrlms-quiz-display-content-settings_quizModus_single_back_button_field,
+.amrlms_options #amrlms-topic-access-settings_visible_after_field,
+.amrlms_options #amrlms-topic-access-settings_visible_after_specific_date_field,
+.amrlms_options #amrlms-quiz-access-settings_visible_after_field,
+.amrlms_options #amrlms-quiz-access-settings_visible_after_specific_date_field {
+  border-right: none;
+  padding-right: 0;
+}
+
+.amrlms_options #amrlms-quiz-results-options_resultText_field {
+  padding-right: 10px;
+}
+
+.amrlms_options input[name="templateLoad"],
+.amrlms_options input[name="templateName"] {
+  margin-top: 5px;
+}
+
+.al-settings-inner .al-radio-input__label > span {
+    font-weight: normal;
+}
+
+.al-divider {
+  border-bottom: 1px solid #eee;
+  margin: 20px 0 20px 0;
+}
+
+.amrlms_options .al-settings-inner-lesson_video_display_timing_after .amrlms_option_input,
+.amrlms_options .al-settings-inner .amrlms_option_input {
+  width: 40% !important;
+}
+
+.amrlms_options #amrlms-lesson-access-settings_visible_after_specific_date_field .amrlms_option_input,
+.amrlms_options #amrlms-topic-access-settings_visible_after_specific_date_field .amrlms_option_input,
+.amrlms_options #amrlms-quiz-access-settings_visible_after_specific_date_field .amrlms_option_input {
+  width: 80% !important;
+}
+
+.amrlms_options .al-settings-sub .amrlms_option_label {
+  width: calc(38% - 15px);
+  max-width: calc(300px - 15px);
+}
+
+.amrlms_options #amrlms-lesson-display-content-settings_assignment_upload_limit_count_field  .amrlms_option_label,
+.amrlms_options #amrlms-lesson-display-content-settings_lesson_assignment_deletion_enabled_field .amrlms_option_label {
+  width: 35% !important;
+}
+
+.amrlms_options #amrlms-lesson-access-settings_visible_after_specific_date_field input[type="number"] {
+  padding: 0px !important;
+}
+
+.amrlms_options .al-settings-inner-lesson_video_display_timing_after .amrlms_option_label {
+  width: 35% !important;
+}
+
+.amrlms_options .al-settings-inner-quizModus_single .amrlms_option_input {
+  width: 65% !important;
+}
+
+.amrlms_options .al-settings-email-header-wrapper {
+  margin-bottom: 30px;
+}
+
+.amrlms_options .al-settings-email-header {
+  font-weight: 700;
+}
+
+.amrlms_options .al-settings-email-description {
+  font-weight: 300;
+}
+
+/* Add support for error display */
+.amrlms_options .amrlms_settings_fieal_invalid label.amrlms_label {
+  color: red;
+}
+.amrlms_options .amrlms_settings_fieal_invalid input:invalid {
+  border: 1px solid red;
+  box-shadow: none;
+}
+
+.amrlms_options .amrlms_settings_fieal_invalid .amrlms-section-fieal-error {
+  color: red;
+}
+
+#amrlms-settings-fields-notice-errors p.errors-header {
+  font-weight: 900;
+}
+#amrlms-settings-fields-notice-errors ul.errors-list {
+  list-style: disc;
+}
+
+#amrlms-settings-fields-notice-errors ul.errors-list li {
+  margin-right: 15px;
+}
+
+/**
+ * Added to bring back the visible indicator on checkbox in Builder sidebar elements
+ * See AMRLMS-4114
+ */
+.al__builder-sidebar-widget .components-checkbox-control__input[type="checkbox"]:checked::before {
+  content: url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2020%2020%27%3E%3Cpath%20d%3D%27M14.83%204.89l1.34.94-5.81%208.38H9.02L5.78%209.67l1.34-1.25%202.57%202.4z%27%20fill%3D%27%231e8cbe%27%2F%3E%3C%2Fsvg%3E"); /* cspell:disable-line -- url. */
+}
+
+.plugin-update p.al-plugin-update-notice::before {
+  content: '';
+  margin-left: 0;
+}
+
+.plugin-update .al-plugin-update-notice,
+.notice.al-plugin-update-notice {
+	padding: 10px;
+	margin-top: 10px;
+}
+
+.al-plugin-update-notice .version {
+  font-weight: 700;
+}
+
+.al-plugin-update-notice .header {
+  font-size: 130%;
+  font-weight: bold;
+}
+
+/**
+Sections/Settings Info banners.
+*/
+.al_settings_postbox .al-settings-info-banner {
+  display: block;
+  padding: 5px 10px 5px 10px;
+  margin: 5px 0;
+}
+
+.al_settings_postbox .al-settings-info-banner p::before {
+  font: normal 20px/1 dashicons;
+  float: right;
+}
+
+.al_settings_postbox .al-settings-info-banner p {
+  margin: .5em 0;
+  padding: 0;
+	font-size: 13px;
+	line-height: 1.5em;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	vertical-align: top;
+}
+
+.al_settings_postbox .al-settings-info-banner.al-settings-info-banner-alert {
+  background-color: #fbeaea;
+  border-right-color: #dc3232;
+  border-right-width: 2px;
+  border-right-style: solid;
+}
+
+.al_settings_postbox .al-settings-info-banner.al-settings-info-banner-alert p::before {
+	color: #dc3232;
+  content: "\f534";
+  margin-left: 6px;
+}
+
+.al_settings_postbox .al-settings-info-banner.al-settings-info-banner-success {
+  border-color: #46b450;
+  border-width: 0 2px 1px 0;
+  border-style: solid;
+}
+
+/* AmrLms Settings Sub menu */
+ul.amrlms-settings-sub {
+  float: none;
+}
+
+ul.amrlms-settings-sub li.amrlms-settings-sub-current a {
+  font-weight: bold;
+}
+
+/* AmrLms Settings Table general styles */
+table.amrlms-settings-table th {
+  font-weight: bold;
+}
+
+table.amrlms-settings-table td.col-valign-middle {
+  vertical-align: middle;
+}
+
+table.amrlms-settings-table-sortable .ui-sortable-helper {
+    display: table;
+}
+
+table.amrlms-settings-table-sortable td.col-name-move {
+  cursor: grab;
+}
+
+/** Settings for Group Attributes metabox */
+
+.edit-post-sidebar #amrlms_group_attributes_metabox select#group_parent_id {
+  max-width: 85%;
+  width: 100%;
+}
+
+#amrlms_group_attributes_metabox input#group_menu_order {
+  display: block;
+}
+
+.edit-post-sidebar #amrlms_group_attributes_metabox .group-menu-order-label-wrapper {
+  margin-top: 10px;
+}
+
+/** Styles for WordPress 5.5 changes */
+.al_settings_postbox .postbox-header {
+	display: block;
+}
+
+.edit-post-meta-boxes-area #poststuff .al_settings_postbox .postbox-header .hndle,
+.edit-post-meta-boxes-area #poststuff #amrlms_course_builder .postbox-header .hndle,
+.edit-post-meta-boxes-area #poststuff #amrlms_quiz_builder .postbox-header .hndle {
+	border-bottom: none;
+	padding: 5px 12px;
+	width: auto;
+}
+
+.al_settings_postbox .postbox-header .hndle {
+	display: inline-block;
+}
+
+.al_settings_postbox .postbox-header .handle-actions {
+	display: inline-block;
+	float: left;
+}
+
+.al_settings_postbox .postbox-header .handle-actions .handle-order-lower,
+.al_settings_postbox .postbox-header .handle-actions .handle-order-higher,
+body[data-active-tab="amrlms_course_builder"] .postbox-header .handle-actions .handle-order-lower,
+body[data-active-tab="amrlms_course_builder"] .postbox-header .handle-actions .handle-order-higher,
+body[data-active-tab="amrlms_quiz_builder"] .postbox-header .handle-actions .handle-order-lower,
+body[data-active-tab="amrlms_quiz_builder"] .postbox-header .handle-actions .handle-order-higher {
+	display: none;
+}
+
+.al_settings_postbox .postbox-header .al-metabox-description {
+	display: block;
+	padding: 0 12px 5px;
+}
+
+#course-shortcodes.wrap .inside .dashicons,
+#course-shortcodes.wrap .inside .dashicons-before::before,
+#certificate-shortcodes.wrap .inside .dashicons,
+#certificate-shortcodes.wrap .inside .dashicons-before::before {
+  text-decoration: none;
+}
+
+/* Stripe Payments Settings */
+
+.amrlms-settings-page-wrap .notice.connect-stripe a {
+	margin-right: 22px;
+}
+
+.amrlms_options .amrlms-stripe-connect, .notice.connect-stripe .amrlms-stripe-connect {
+	align-items: center;
+	background: #6772e5;
+	border-radius: 5px;
+	color: #fff;
+	display: flex;
+	font-size: 16px;
+	justify-content: center;
+	letter-spacing: 0.6px;
+	padding: 6px 24px;
+	text-decoration: none;
+	transition: all .3s ease;
+	width: 200px;
+}
+
+@media screen and (max-width: 720px) {
+
+	.amrlms_options .amrlms-stripe-connect, .notice.connect-stripe {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 15px;
+		margin-right: 0;
+	}
+
+	.amrlms_options .amrlms-stripe-connect {
+		align-self: stretch;
+		justify-content: center;
+	}
+
+	.amrlms-settings-page-wrap .notice.connect-stripe a {
+		margin-right: 0;
+	}
+}
+
+.amrlms_options .amrlms-stripe-connect:active, .amrlms-stripe-connect:focus, .amrlms-stripe-connect:hover, .notice.connect-stripe .amrlms-stripe-connect:active, .notice.connect-stripe .amrlms-stripe-connect:focus, .notice.connect-stripe .amrlms-stripe-connect:hover {
+	background: #3f4ddf;
+	color: #fff;
+}
+
+.amrlms_options .amrlms-stripe-connect .stripe-logo, .notice.connect-stripe .amrlms-stripe-connect .stripe-logo {
+	padding: 2px 0 0 10px;
+}
+
+.amrlms_options .amrlms-stripe-webhook-url {
+	align-items: center;
+	display: flex;
+	width: 100%;
+}
+
+.amrlms_input.amrlms_input_type_text--amrlms_stripe_connection_settings_webhook_status_message_live,
+.amrlms_input.amrlms_input_type_text--amrlms_stripe_connection_settings_webhook_status_message_test,
+.amrlms_input.amrlms_input_type_text--amrlms_stripe_connection_settings_webhook_validation_button {
+	padding: 0;
+}
+
+.al-stripe-webhook-live-status__message svg,
+.al-stripe-webhook-test-status__message svg {
+	width: 15px;
+	height: 15px;
+}
+
+/* PayPal Checkout Settings */
+
+.amrlms_options .al-paypal-checkout__button {
+	align-items: center;
+	background: #6772e5;
+	border-radius: 5px;
+	color: #fff;
+	display: flex;
+	font-size: 16px;
+	justify-content: center;
+	letter-spacing: 0.6px;
+	max-width: 100%;
+	overflow-wrap: break-word;
+	padding: 6px 24px;
+	text-decoration: none;
+	transition: all 0.3s ease;
+	white-space: normal;
+	word-wrap: break-word;
+}
+
+.amrlms_options .al-paypal-checkout__button:active,
+.amrlms_options .al-paypal-checkout__button:focus,
+.amrlms_options .al-paypal-checkout__button:hover {
+	background: #3f4ddf;
+	color: #fff;
+}
+
+.amrlms_options .al-paypal-checkout__button .al-paypal-checkout__logo {
+	padding: 2px 0 0 10px;
+}
+
+.amrlms_options .al-paypal-checkout__buttons {
+	box-sizing: border-box;
+	display: block;
+	max-width: 100%;
+	width: 100%;
+}
+
+.amrlms_options .al-paypal-checkout__button--connect {
+	width: 250px;
+}
+
+.amrlms_options .al-paypal-checkout__button--disconnect,
+.amrlms_options .al-paypal-checkout__button--reconnect {
+	display: inline-flex;
+	padding: 3px 12px;
+	justify-content: center;
+}
+
+.amrlms_options .al-paypal-checkout__button--reconnect {
+	background: #f6f7f7;
+	border: 1px solid #2271b1;
+	color: #2271b1;
+}
+
+.amrlms_options .al-paypal-checkout__button--disconnect {
+	margin-left: 10px;
+	margin-bottom: 10px;
+}
+
+.amrlms_options .al-paypal-checkout__button--disconnect .al-paypal-checkout__logo {
+	height: 25px;
+}
+
+.amrlms_options .al-paypal-checkout__list,
+.al-paypal-checkout-connected-message__list {
+	list-style: disc;
+	padding-right: 20px;
+}
+
+/* jQuery UI Dialog */
+.al-paypal-checkout__error-dialog .ui-dialog-titlebar {
+	min-height: 36px;
+	height: auto;
+}
+
+@media screen and (max-width: 1020px) {
+
+	.amrlms_options .al-paypal-checkout__buttons {
+		display: block;
+	}
+
+	.amrlms_options .al-paypal-checkout__button--disconnect {
+		margin-left: 0;
+	}
+}
+
+/* Logs Settings */
+
+#amrlms-options-logs { /* Quick fixes for now. */
+	padding: 0 10px;
+	width: 98%;
+}
+
+#amrlms-options-logs h4 {
+	padding: 6px 0;
+}
+
+#amrlms-options-logs .tabs {
+	display: flex;
+}
+
+#amrlms-options-logs .tabs .tab {
+	background: #F8FAFC;
+	color: #6B7280;
+	font-size: .85rem;
+	padding: 7px 12px;
+	margin-left: 12px;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+#amrlms-options-logs .tabs .tab.selected {
+	background: #E5E7EB;
+}
+
+#amrlms-options-logs .tab-content {
+	padding-left: 20px;
+}
+
+#amrlms-options-logs .amrlms-options-logs-list-item-content {
+	display: block;
+	width: 100%;
+	height: 50vh;
+	background: #FFF;
+	margin-bottom: 20px;
+}
+
+/* Bulk Edit Settings */
+
+#amrlms-bulk-edit {
+	padding: 0 10px;
+}
+
+#amrlms-bulk-edit h4 {
+	padding: 6px 0;
+}
+
+#amrlms-bulk-edit .tabs {
+	display: flex;
+}
+
+#amrlms-bulk-edit .tabs .tab {
+	background: #F8FAFC;
+	color: #6B7280;
+	font-size: .85rem;
+	padding: 7px 12px;
+	margin-left: 12px;
+	border-radius: 4px;
+	font-weight: 500;
+	cursor: pointer;
+}
+
+#amrlms-bulk-edit .tabs .tab.selected {
+	background: #E5E7EB;
+}
+
+#amrlms-bulk-edit .tab-content {
+	padding-left: 20px;
+}
+
+#amrlms-bulk-edit .amrlms_option_input {
+	float: none;
+	margin: 0;
+	width: 100%;
+}
+
+#amrlms-bulk-edit.amrlms_options .amrlms-section-fieal-url.full-text {
+	width: 50%;
+	border-radius: 2px;
+	border: 1px solid #ddd;
+	box-shadow: none;
+	box-sizing: border-box;
+	font-size: 14px;
+	padding: 5px 7px;
+}
+
+#amrlms-bulk-edit .select2 {
+	width: 100% !important;
+}
+
+#amrlms-bulk-edit.amrlms_options .select2-container--amrlms .select2-selection--multiple {
+	border: 1px solid #8c8f94 !important;
+}
+
+#amrlms-bulk-edit .select2-search--inline {
+	display: contents; /*this will make the container disappear, making the child the one who sets the width of the element*/
+}
+
+#amrlms-bulk-edit .select2-search__field:placeholder-shown {
+	width: 100% !important; /*makes the placeholder to be 100% of the width while there are no options selected*/
+	padding-right: 5px;
+}
+
+#amrlms-bulk-edit .bulk-edit-fields .bulk-edit-field,
+#amrlms-bulk-edit .bulk-edit-filters .bulk-edit-filter {
+	background: #F8FAFC;
+	padding: 15px;
+	width: auto;
+	border-radius: 4px;
+	margin-bottom: 10px;
+}
+
+#amrlms-bulk-edit .bulk-edit-fields .bulk-edit-field .bulk-edit-real-fieal-container,
+#amrlms-bulk-edit .bulk-edit-filters .bulk-edit-filter .bulk-edit-real-filter-container {
+	padding-top: 15px;
+}
+
+#amrlms-bulk-edit .bulk-edit-chial-display-switcher-container {
+	padding-top: 8px;
+	padding-bottom: 8px;
+}
+
+#amrlms-bulk-edit .bulk-edit-button {
+	margin-top: 10px;
+}
+
+#amrlms-bulk-edit input[type="text"].amrlms-filter,
+#amrlms-bulk-edit select.amrlms-filter {
+	width: 100% !important;
+	padding: 3px 10px;
+}
+
+#amrlms-bulk-edit input[type="checkbox"],
+#amrlms-bulk-edit input[type="radio"] {
+	margin: 0 0 0 .3rem;
+	vertical-align: middle;
+}
+
+#amrlms-bulk-edit input[type="radio"] {
+	margin-right: .75rem;
+}
+
+#amrlms-bulk-edit input[type="radio"]:first-of-type {
+	margin-right: 0;
+}
+
+/* Import / Export Settings */
+
+#amrlms_import_export_settings_import_export #amrlms-import-export {
+	display: flex;
+	padding: 0 10px;
+	margin-top: -5px;
+}
+
+#amrlms_import_export_settings_import_export #amrlms-import-export > * {
+	flex: 1;
+}
+
+#amrlms_import_export_settings_import_export #amrlms-import-export > *:last-of-type {
+	padding-right: 50px;
+}
+
+#amrlms_import_export_settings_import_export h4 {
+	padding: 6px 0;
+}
+
+#amrlms_import_export_settings_import_export label {
+	vertical-align: baseline;
+	padding-left: 10px;
+}
+
+#amrlms_import_export_settings_import_export .amrlms-export-items {
+	margin-top: 25px;
+	margin-bottom: -10px;
+}
+
+#amrlms_import_export_settings_import_export .amrlms-export-item {
+	background: #F8FAFC;
+	padding: 15px;
+	width: auto;
+	border-radius: 4px;
+	margin-bottom: 10px;
+}
+
+#amrlms_import_export_settings_import_export .amrlms-export-item .amrlms-export-item-group-label {
+	display: inline-flex;
+	min-width: 140px;
+	font-weight: 500;
+}
+
+#amrlms_import_export_settings_import_export .amrlms-export-item .amrlms-export-item-label {
+	padding-left: 15px;
+}
+
+#amrlms_import_export_settings_import_export .button {
+	margin-top: 20px;
+}
+
+.col-name-modern-ui-header {
+	margin-left: 8px;
+}
+
+/** Badges **/
+
+.al-settings__badge {
+	align-items: center;
+	border-radius: 3px;
+	border: 1px solid #586679;
+	color: #586679;
+	column-gap: 4px;
+	display: inline-flex;
+	justify-content: center;
+	line-height: 12px;
+	padding: 6px;
+}
+
+.al-settings__badge-label {
+	font-size: 10px;
+	font-style: normal;
+	font-weight: 500;
+	line-height: 7px;
+}
+
+.al-settings__badge--new {
+	background: var(--al-color-primitives-blue-100, #f3f8ff);
+	border: none;
+}
+
+.amrlms_label .al-settings__badge {
+	margin-right: 10px;
+}
+
+#amrlms_ai_integrations_openai_api_key_field .amrlms_option_input_note {
+	word-break: break-all;
+}
+
+#amrlms_settings_terms_pages_terms_page_field,
+#amrlms_settings_terms_pages_privacy_page_field {
+	border-right: 1px solid #CCC;
+	padding-right: 15px;
+}
+
+#amrlms_settings_terms_pages_terms_page_field .amrlms_option_input_note,
+#amrlms_settings_terms_pages_privacy_page_field .amrlms_option_input_note {
+	display: block;
+	margin-top: 15px;
+}
+
+/** Action Items **/
+.amrlms-settings-page-wrap .button .icon {
+	display: block;
+	margin: auto;
+}
+.amrlms-settings-page-wrap .action-items {
+	background: #fff;
+	border: 1px solid #2271b1;
+	border-radius: 3px;
+	margin: 0;
+	padding: 10px;
+	position: absolute;
+	width: 100px;
+	z-index: 999;
+}
+.amrlms-settings-page-wrap .action-items--closed {
+	display: none;
+}
+.amrlms-settings-page-wrap .action-items--open {
+	display: block;
+}
+.amrlms-settings-page-wrap .action-items:after {
+	border: 10px solid transparent;
+	border-bottom: 10px solid #2271b1;
+	border-top: none;
+	content: " ";
+	position: absolute;
+	left: 10px;
+	top: -10px;
+}
+.amrlms-settings-page-wrap .action-items .action-item:last-child {
+	margin: 0;
+}
+/** end Action Items **/
+
+/* Accessibility warning */
+.al-accessibility-warning {
+	fill: #F59E0B;
+	vertical-align: baseline !important;
+	padding-right: 0.625rem;
+}
+
+.al-accessibility-warning.al-accessibility-warning--automatic-progression-enabled {
+	padding: 0 0 0 0.25rem;
+}

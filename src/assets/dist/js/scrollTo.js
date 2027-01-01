@@ -1,0 +1,1 @@
+(()=>{"use strict";const l=window.amrlms||{};l.global=l.global||{},l.global.scrollOffset=l.global.scrollOffset||0})();

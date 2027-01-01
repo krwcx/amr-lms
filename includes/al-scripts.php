@@ -1,0 +1,219 @@
+<?php
+/**
+ * Scripts & Styles
+ *
+ * @since 2.1.0
+ *
+ * @package AmrLms\Scripts
+ */
+
+use AmrLms\Core\Template\Template;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Enqueues styles for front-end.
+ *
+ * Fires on `wp_enqueue_scripts` hook.
+ *
+ * @global array $amrlms_assets_loaded An array of loaded styles and scripts.
+ *
+ * @since 2.1.0
+ */
+function amrlms_load_resources() {
+	global $amrlms_assets_loaded;
+
+	wp_enqueue_style(
+		'amrlms_style',
+		AMRLMS_LMS_PLUGIN_URL . 'assets/css/style' . amrlms_min_asset() . '.css',
+		array(),
+		AMRLMS_SCRIPT_VERSION_TOKEN
+	);
+	wp_style_add_data( 'amrlms_style', 'rtl', 'replace' );
+	$amrlms_assets_loaded['styles']['amrlms_style'] = __FUNCTION__;
+
+	/**
+	 * General AmrLms frontend styles under the new plugin structure.
+	 *
+	 * It contains styles for the frontend facing AmrLms pages and components.
+	 *
+	 * @since 4.13.0
+	 */
+	wp_enqueue_style(
+		'amrlms',
+		AMRLMS_LMS_PLUGIN_URL . 'src/assets/dist/css/styles.css',
+		[ 'dashicons' ],
+		AMRLMS_SCRIPT_VERSION_TOKEN
+	);
+	wp_style_add_data( 'amrlms', 'rtl', 'replace' );
+	$amrlms_assets_loaded['styles']['amrlms'] = __FUNCTION__;
+
+	wp_enqueue_style(
+		'amrlms_front_css',
+		AMRLMS_LMS_PLUGIN_URL . 'assets/css/front' . amrlms_min_asset() . '.css',
+		array(),
+		AMRLMS_SCRIPT_VERSION_TOKEN
+	);
+	wp_style_add_data( 'amrlms_front_css', 'rtl', 'replace' );
+	$amrlms_assets_loaded['styles']['amrlms_front_css'] = __FUNCTION__;
+
+	if ( ! is_admin() ) {
+		wp_enqueue_style(
+			'jquery-dropdown-css',
+			AMRLMS_LMS_PLUGIN_URL . 'assets/css/jquery.dropdown.min.css',
+			array(),
+			AMRLMS_SCRIPT_VERSION_TOKEN
+		);
+		wp_style_add_data( 'jquery-dropdown-css', 'rtl', 'replace' );
+		$amrlms_assets_loaded['styles']['jquery-dropdown-css'] = __FUNCTION__;
+	}
+
+	$filepath = amrlms_LMS::get_template( 'amrlms_pager.css', null, null, true );
+	if ( ! empty( $filepath ) ) {
+		wp_enqueue_style( 'amrlms_pager_css', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
+		wp_style_add_data( 'amrlms_pager_css', 'rtl', 'replace' );
+		$amrlms_assets_loaded['styles']['amrlms_pager_css'] = __FUNCTION__;
+	}
+
+	$filepath = amrlms_LMS::get_template( 'amrlms_pager.js', null, null, true );
+	if ( ! empty( $filepath ) ) {
+		wp_enqueue_script( 'amrlms_pager_js', amrlms_template_url_from_path( $filepath ), array( 'jquery' ), AMRLMS_SCRIPT_VERSION_TOKEN, true );
+		$amrlms_assets_loaded['scripts']['amrlms_pager_js'] = __FUNCTION__;
+	}
+
+	$filepath = amrlms_LMS::get_template( 'amrlms_template_style.css', null, null, true );
+	if ( ! empty( $filepath ) ) {
+		wp_enqueue_style( 'amrlms_template_style_css', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
+		wp_style_add_data( 'amrlms_template_style_css', 'rtl', 'replace' );
+		$amrlms_assets_loaded['styles']['amrlms_template_style_css'] = __FUNCTION__;
+	}
+
+	$filepath = AMRLMS_LMS_PLUGIN_URL . 'assets/js/amrlms-payments' . amrlms_min_asset() . '.js';
+	if ( ! empty( $filepath ) ) {
+		wp_register_script(
+			'amrlms-payments',
+			$filepath,
+			[ 'jquery', 'wp-i18n' ],
+			AMRLMS_SCRIPT_VERSION_TOKEN,
+			true
+		);
+		$amrlms_assets_loaded['scripts']['amrlms-payments'] = __FUNCTION__;
+		wp_localize_script(
+			'amrlms-payments',
+			'amrlms_payments',
+			array(
+				'ajaxurl'                               => admin_url( 'admin-ajax.php' ),
+				/**
+				 * Filters the payment form redirect alert countdown.
+				 *
+				 * @since 4.21.3
+				 *
+				 * @param int $countdown The countdown value. Default is 5 seconds.
+				 *
+				 * @return int The countdown value in seconds.
+				 */
+				'payment_form_redirect_alert_countdown' => apply_filters(
+					'amrlms_payment_form_redirect_alert_countdown',
+					5
+				),
+				'payment_form_submitted_alert'          => Template::get_template(
+					'modules/alert.php',
+					[
+						'type'    => 'success',
+						'icon'    => 'alert',
+						'message' => sprintf(
+							// Translators: %s: countdown value, %s: countdown unit label.
+							esc_html__( 'Form submitted successfully! Redirecting to payment in %1$s %2$s...', 'amrlms' ),
+							'<span aria-live="polite" id="al-payments-redirect-alert-countdown-value" role="timer"></span>',
+							'<span id="al-payments-redirect-alert-countdown-unit-label"></span>'
+						),
+						'role'    => 'alert',
+					],
+				),
+				'messages'                              => array(
+					'successful_transaction' => is_user_logged_in()
+						? sprintf(
+							// Translators: %s: order label.
+							esc_html__( 'Your %s was successful.', 'amrlms' ),
+							amrlms_get_custom_label_lower( 'order' )
+						)
+						: sprintf(
+							// Translators: %s: order label.
+							esc_html__( 'Your %s was successful. Please log in to access your content.', 'amrlms' ),
+							amrlms_get_custom_label_lower( 'order' )
+						),
+				),
+			)
+		);
+	}
+
+	$filepath = AMRLMS_LMS_PLUGIN_URL . 'assets/js/amrlms-password-strength-meter.js';
+	if ( ! empty( $filepath ) ) {
+		wp_register_script( 'amrlms-password-strength-meter', $filepath, array( 'jquery', 'password-strength-meter' ), AMRLMS_SCRIPT_VERSION_TOKEN, true );
+		$amrlms_assets_loaded['scripts']['amrlms-password-strength-meter'] = __FUNCTION__;
+	}
+
+	/** This filter is documented in includes/al-misc-functions.php */
+	if ( true === apply_filters( 'amrlms_responsive_video', true, get_post_type(), get_the_ID() ) ) {
+		$filepath = amrlms_LMS::get_template( 'amrlms_lesson_video.css', null, null, true );
+		if ( ! empty( $filepath ) ) {
+			wp_enqueue_style( 'amrlms_lesson_video', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
+			$amrlms_assets_loaded['styles']['amrlms_lesson_video'] = __FUNCTION__;
+		}
+	}
+
+	if ( ! isset( $amrlms_assets_loaded['scripts']['amrlms_template_script_js'] ) ) {
+		// First check if the theme has the file amrlms/amrlms_template_script.js or amrlms_template_script.js file.
+		$filepath = amrlms_LMS::get_template( 'amrlms_template_script.js', null, null, true );
+		if ( ! empty( $filepath ) ) {
+			wp_enqueue_script( 'amrlms_template_script_js', amrlms_template_url_from_path( $filepath ), array( 'jquery' ), AMRLMS_SCRIPT_VERSION_TOKEN, true );
+			$amrlms_assets_loaded['scripts']['amrlms_template_script_js'] = __FUNCTION__;
+
+			$data            = array();
+			$data['ajaxurl'] = admin_url( 'admin-ajax.php' );
+			$data            = array( 'json' => wp_json_encode( $data ) );
+			wp_localize_script( 'amrlms_template_script_js', 'amrlms_data', $data );
+		}
+	}
+
+	// This will be dequeued via the get_footer hook if the button was not used.
+	if ( ! is_admin() ) {
+		wp_enqueue_script( 'jquery-dropdown-js', AMRLMS_LMS_PLUGIN_URL . 'assets/js/jquery.dropdown.min.js', array( 'jquery' ), AMRLMS_SCRIPT_VERSION_TOKEN, true );
+		$amrlms_assets_loaded['scripts']['jquery-dropdown-js'] = __FUNCTION__;
+	}
+}
+
+/**
+ * Filters AmrLms resources load priority.
+ *
+ * @param string $priority Resources load priority.
+ */
+add_action( 'wp_enqueue_scripts', 'amrlms_load_resources', apply_filters( 'amrlms_load_resources_priority', '10' ) );
+
+/**
+ * Dequeues scripts.
+ *
+ * @global array $amrlms_assets_loaded
+ * @global array $amrlms_shortcode_used
+ * @global array $amrlms_post_types
+ */
+function amrlms_unload_resources() {
+	global $amrlms_shortcode_used;
+	global $amrlms_assets_loaded;
+
+	// If we are showing a known AMR LMS post type then leave it all.
+	global $amrlms_post_types;
+	if ( ( is_singular( $amrlms_post_types ) ) || ( false !== $amrlms_shortcode_used ) ) {
+		return;
+	}
+
+	if ( ( isset( $amrlms_assets_loaded['scripts'] ) ) && ( ! empty( $amrlms_assets_loaded['scripts'] ) ) ) {
+		foreach ( $amrlms_assets_loaded['scripts'] as $script_tag => $function_loaded ) {
+			// We *should* check these scripts to ensure we dequeue only ones set to load in the footer. Oh well.
+			wp_dequeue_script( $script_tag );
+		}
+	}
+}
+add_action( 'wp_print_footer_scripts', 'amrlms_unload_resources', 1 );

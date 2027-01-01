@@ -1,0 +1,8 @@
+<?php
+
+namespace StellarWP\AmrLms\Mpdf\Tag;
+
+class NewPage extends FormFeed
+{
+
+}

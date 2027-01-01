@@ -1,0 +1,46 @@
+<?php
+/**
+ * Handles all server side logic for the ProPanel Overview Gutenberg Block.
+ *
+ * @since 4.17.0
+ *
+ * @package AmrLms
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+if ( ( class_exists( 'AmrLms_ProPanel_Gutenberg_Block' ) ) && ( ! class_exists( 'AmrLms_ProPanel_Gutenberg_Block_Overview' ) ) ) {
+	/**
+	 * Class for handling AmrLms Login Block
+	 */
+	class AmrLms_ProPanel_Gutenberg_Block_Overview extends AmrLms_ProPanel_Gutenberg_Block {
+		/**
+		 * Object constructor
+		 */
+		public function __construct() {
+			$this->shortcode_slug   = 'al_reports';
+			$this->shortcode_widget = 'overview';
+			$this->block_slug       = 'al-propanel-overview';
+			$this->block_attributes = array(
+				'preview_show' => array(
+					'type' => 'boolean',
+				),
+			);
+			$this->self_closing     = true;
+
+			$this->init();
+		}
+
+		/** This function is documented in includes/gutenberg/lib/class-amrlms-propanel-gutenberg-block.php */
+		protected function process_block_attributes( $block_attributes = array() ) {
+			if ( isset( $block_attributes['preview_show'] ) ) {
+				unset( $block_attributes['preview_show'] );
+			}
+
+			return $block_attributes;
+		}
+
+		// End of functions.
+	}
+}
+new AmrLms_ProPanel_Gutenberg_Block_Overview();

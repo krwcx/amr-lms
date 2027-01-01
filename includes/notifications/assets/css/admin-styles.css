@@ -1,0 +1,115 @@
+.shortcodes-instruction {
+	display: none;
+	margin: 15px 0 15px 0;
+}
+
+.shortcodes-instruction .header-text {
+    margin-bottom: 10px;
+}
+
+.shortcodes-instruction .shortcode {
+    font-weight: bold;   
+}
+
+.shortcodes-instruction .additional-help-text {
+	margin-top: 20px;
+}
+
+/* Metabox */
+
+.amrlms_input > .amrlms_option_input select[name*="trigger"],
+.amrlms_input > .amrlms_option_input select[name*="conditions"] {
+	width: 99.5%;
+}
+
+.condition > .amrlms_input > .amrlms_option_label {
+	min-width: 100px;
+	max-width: 30%;
+	width: 25%;
+	flex: none;
+}
+
+.condition > .amrlms_input > .amrlms_option_input {
+	min-width: inherit;
+	max-width: inherit;
+}
+
+.amrlms_input {
+	display: flex;
+}
+
+.amrlms_input > .amrlms_option_input {
+	flex: 1 1 auto;
+}
+
+.amrlms_input > .amrlms_option_input .add-condition {
+	padding: 15px;
+	text-align: center;
+	border: 2px dashed #DDD;
+	cursor: pointer;
+}
+
+.amrlms_input > .amrlms_option_input .add-condition .dashicons {
+	color: #5C5C5C;
+}
+
+.amrlms_input > .amrlms_option_input .remove-condition {
+	float: right;
+    margin-top: -1px;
+}
+
+.amrlms_input .accordion-wrapper.conditions-wrapper.ui-accordion + .add-condition {
+	margin-top: 15px;
+}
+
+/* Select2 */	
+
+.select2-container--amrlms.select2-container--open {
+	z-index: 999999;
+}
+
+body .amrlms_options .select2-container--amrlms .select2-selection--multiple {
+	border: 1px solid #8c8f94 !important;
+}
+
+.select2-dropdown .select2-results__option {
+	margin: 0;
+}
+
+.amrlms_options .select2-container .select2-search--inline .select2-search__field {
+	width: 660px !important;
+}
+
+/* Accordion */
+
+.amrlms_input .accordion-wrapper .ui-accordion-header-icon {
+	float: left;
+    display: block;
+    margin-top: 0px;
+}
+
+.amrlms_input .accordion-wrapper .condition.ui-accordion-content {
+	height: auto !important;
+    padding: 0;
+    margin: 0;
+    display: block;
+	overflow-x: hidden;
+}
+
+/* Posts Filter Select2 */
+
+#posts-filter .select2-container {
+	max-width: 12.5rem;
+	width: auto !important;
+}
+
+/* Columns */
+.amrlms-object-list {
+	list-style: disc;
+	margin: 0;
+	padding-left: 16px;
+}
+
+.amrlms-object-list + .amrlms-other-description {
+	padding-left: 16px;
+}

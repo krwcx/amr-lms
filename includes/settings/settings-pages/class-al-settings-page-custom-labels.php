@@ -1,0 +1,14 @@
+<?php
+/**
+ * AmrLms Settings Page Custom Labels.
+ *
+ * @since 2.4.0
+ * @deprecated 3.6.0
+ * @package AmrLms\Settings\Pages
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+_deprecated_file( basename( __FILE__ ), '3.6.0' );

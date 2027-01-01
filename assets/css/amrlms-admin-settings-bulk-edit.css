@@ -1,0 +1,28 @@
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit fieldset.inline-edit-col-al_groups_membership-settings {
+  clear: both;
+}
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit fieldset.inline-edit-col-al_groups_membership-groups {
+  margin-top: 27px;
+  width: 60%;
+}
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit .inline-edit-col-al_groups_membership .select2-container--amrlms {
+  width: 75%;
+  min-width: 75%;
+  max-width: 75%;
+  float: left;
+}
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit .inline-edit-col-al_groups_membership .select2-container--amrlms .select2-selection--multiple .select2-search__field {
+  width: 100% !important
+}
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit .inline-edit-col-al_groups_membership .select2-container--amrlms .select2-selection--multiple {
+  height: 75px;
+}
+
+#wpbody-content .inline-edit-row .amrlms-inline-edit .inline-edit-col-al_groups_membership .al-inline-edit-col-groups-hierarchical .select2-container--amrlms .select2-selection--multiple {
+  height: 105px;
+}

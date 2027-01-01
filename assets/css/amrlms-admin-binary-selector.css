@@ -1,0 +1,90 @@
+.amrlms-binary-selector {
+	clear: both;
+	width: 100%;
+	margin: 0;
+	padding: 0;
+}
+.amrlms-binary-selector table.amrlms-binary-selector-table {
+	width: 100%;
+}
+
+.amrlms-binary-selector .amrlms-binary-selector-section-left {
+	width: 47%;
+	float: left;
+}
+.amrlms-binary-selector .amrlms-binary-selector-section-middle {
+	width: 5%;
+	float: left;
+	text-align: center;
+	margin-top: 8%;
+}
+
+.amrlms-binary-selector .amrlms-binary-selector-section-right {
+	width: 47%;
+	float: left;
+}
+
+.amrlms-binary-selector .amrlms-binary-selector-section .amrlms-binary-selector-items {
+	border: 1px solid #ccc;
+	padding: 5px;
+	width: 100%;
+	max-width: 100%;
+}
+
+.amrlms-binary-selector .amrlms-binary-selector-section .amrlms-binary-selector-items > .amrlms-binary-selector-item {
+	padding: 0.15em 0;
+	width: 100%;
+}
+
+/*
+.amrlms-binary-selector .amrlms-binary-selector-section .amrlms-binary-selector-items > .amrlms-binary-selector-item:hover,
+.amrlms-binary-selector .amrlms-binary-selector-section .amrlms-binary-selector-items > .amrlms-binary-selector-item-selected {
+	background-color: #ccc;
+}
+*/
+
+/*
+.amrlms-binary-selector .amrlms-binary-selector-section .amrlms-binary-selector-items > .amrlms-binary-selector-item-disabled:hover{
+	background-color: inherit;
+}
+*/
+.amrlms-binary-selector .amrlms-binary-selector-search {
+	width: 100%;
+	float: left;
+}
+
+
+.amrlms-binary-selector .amrlms-binary-selector-section-left option.amrlms-binary-selector-item-disabled {
+	text-decoration: line-through;
+	/* color: #ccc; */
+}
+
+
+.amrlms-binary-selector ul.amrlms-binary-selector-pager {
+	width: 100%;
+}
+
+.amrlms-binary-selector ul.amrlms-binary-selector-pager li.amrlms-binary-selector-pager-prev {
+	width: 30%;
+	float: left;
+	text-align: left;
+}
+.amrlms-binary-selector ul.amrlms-binary-selector-pager li.amrlms-binary-selector-pager-info {
+	width: 40%;
+	float: left;
+	text-align: center;
+}
+.amrlms-binary-selector ul.amrlms-binary-selector-pager li.amrlms-binary-selector-pager-next {
+	width: 30%;
+	float: left;
+	text-align: right;
+}
+.amrlms-binary-selector ul.amrlms-binary-selector-pager a {
+	text-decoration: none;
+	padding: 0 5px;
+	display: block;
+}
+.amrlms-binary-selector ul.amrlms-binary-selector-pager a:hover {
+	background-color: inherit;
+}
+

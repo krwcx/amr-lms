@@ -1,0 +1,211 @@
+<?php
+/**
+ * AmrLms Settings Section for Email Group Purchase Success Metabox.
+ *
+ * @since 3.6.0
+ * @package AmrLms\Settings\Sections
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+if ( ( class_exists( 'AmrLms_Settings_Section' ) ) && ( ! class_exists( 'AmrLms_Settings_Section_Emails_Group_Purchase_Success' ) ) ) {
+
+	/**
+	 * Class AmrLms Settings Section for Emails Group Purchase Success Metabox.
+	 *
+	 * @since 3.6.0
+	 */
+	class AmrLms_Settings_Section_Emails_Group_Purchase_Success extends AmrLms_Settings_Section {
+		/**
+		 * Protected constructor for class
+		 *
+		 * @since 3.6.0
+		 */
+		protected function __construct() {
+			$this->settings_page_id = 'amrlms_lms_emails';
+
+			// This is the 'option_name' key used in the wp_options table.
+			$this->setting_option_key = 'amrlms_settings_emails_group_purchase_success';
+
+			// This is the HTML form field prefix used.
+			$this->setting_fieal_prefix = 'amrlms_settings_emails_group_purchase_success';
+
+			// Used within the Settings API to uniquely identify this section.
+			$this->settings_section_key = 'settings_emails_group_purchase_success';
+
+			// Used to associate this section with the parent section.
+			$this->settings_parent_section_key = 'settings_emails_list';
+
+			// Section label/header.
+			$this->settings_section_label = sprintf(
+				// translators: Placeholder: Group.
+				esc_html_x( '%s Purchase Success', 'Placeholder: Group', 'amrlms' ),
+				amrlms_get_custom_label( 'group' )
+			);
+
+			parent::__construct();
+		}
+
+		/**
+		 * Initialize the metabox settings values.
+		 *
+		 * @since 3.6.0
+		 */
+		public function load_settings_values() {
+			parent::load_settings_values();
+
+			$new_settings =
+				! $this->setting_option_initialized
+				&& empty( $this->setting_option_values );
+
+			if ( ! isset( $this->setting_option_values['enabled'] ) ) {
+				if ( true === $new_settings ) {
+					$this->setting_option_values['enabled'] = 'yes';
+				} else {
+					$this->setting_option_values['enabled'] = '';
+				}
+			}
+
+			if ( ! isset( $this->setting_option_values['recipients'] ) ) {
+				$this->setting_option_values['recipients'] = esc_html__( 'Customer', 'amrlms' );
+			}
+			if ( ! isset( $this->setting_option_values['subject'] ) ) {
+				$this->setting_option_values['subject'] = '';
+			}
+			if ( ! isset( $this->setting_option_values['message'] ) ) {
+				$this->setting_option_values['message'] = '';
+			}
+			if ( ! isset( $this->setting_option_values['content_type'] ) ) {
+				$this->setting_option_values['content_type'] = 'html';
+			}
+		}
+
+		/**
+		 * Initialize the metabox settings fields.
+		 *
+		 * @since 3.6.0
+		 */
+		public function load_settings_fields() {
+
+			$this->setting_option_fields = array();
+
+			$this->setting_option_fields['enabled']    = array(
+				'name'    => 'enabled',
+				'type'    => 'checkbox-switch',
+				'label'   => esc_html__( 'Active', 'amrlms' ),
+				'value'   => $this->setting_option_values['enabled'],
+				'default' => '',
+				'options' => array(
+					'on' => '',
+					''   => '',
+				),
+			);
+			$this->setting_option_fields['recipients'] = array(
+				'name'  => 'recipients',
+				'label' => esc_html__( 'Recipient(s)', 'amrlms' ),
+				'type'  => 'html',
+				'value' => $this->setting_option_values['recipients'],
+			);
+
+			$this->setting_option_fields['subject'] = array(
+				'name'    => 'subject',
+				'label'   => esc_html__( 'Subject', 'amrlms' ),
+				'type'    => 'text',
+				'class'   => '-medium',
+				'value'   => $this->setting_option_values['subject'],
+				'default' => '',
+			);
+			$this->setting_option_fields['message'] = array(
+				'name'              => 'message',
+				'label'             => esc_html__( 'Message', 'amrlms' ),
+				'type'              => 'wpeditor',
+				'value'             => $this->setting_option_values['message'],
+				'default'           => '',
+				'editor_args'       => array(
+					'textarea_name' => $this->setting_option_key . '[message]',
+					'textarea_rows' => 8,
+				),
+				'label_description' => '<div>
+					<h4>' . esc_html__( 'Supported placeholders', 'amrlms' ) . ':</h4>
+					<ul>
+						<li><span>{user_login}</span> - ' . esc_html__( 'User Login', 'amrlms' ) . '</li>
+						<li><span>{first_name}</span> - ' . esc_html__( 'User first name', 'amrlms' ) . '</li>
+						<li><span>{last_name}</span> - ' . esc_html__( 'User last name', 'amrlms' ) . '</li>
+						<li><span>{display_name}</span> - ' . esc_html__( 'User display name', 'amrlms' ) . '</li>
+						<li><span>{user_email}</span> - ' . esc_html__( 'User email', 'amrlms' ) . '</li>
+						<li><span>{post_title}</span> - ' . sprintf(
+							// translators: placeholder: Group label.
+							esc_html_x( '%s Title', 'placeholder: Group label', 'amrlms' ),
+							amrlms_get_custom_label( 'group' )
+						) . '</li>
+						<li><span>{post_url}</span> - ' . sprintf(
+							// translators: placeholder: Group label.
+							esc_html_x( '%s URL', 'placeholder: Group label', 'amrlms' ),
+							amrlms_get_custom_label( 'group' )
+						) . '</li>
+						<li><span>{site_title}</span> - ' . esc_html__( 'Site Title', 'amrlms' ) . '</li>
+						<li><span>{site_url}</span> - ' . esc_html__( 'Site URL', 'amrlms' ) . '</li>
+					</ul>
+				</div>',
+			);
+			$this->setting_option_fields['content_type'] = array(
+				'name'    => 'content_type',
+				'type'    => 'select',
+				'label'   => esc_html__( 'Content Type', 'amrlms' ),
+				'value'   => $this->setting_option_values['content_type'],
+				'default' => 'text/html',
+				'options' => array(
+					'text/html'  => esc_html__( 'HTML/Text', 'amrlms' ),
+					'text/plain' => esc_html__( 'Text only', 'amrlms' ),
+				),
+			);
+
+			/** This filter is documented in includes/settings/settings-metaboxes/class-al-settings-metabox-course-access-settings.php */
+			$this->setting_option_fields = apply_filters( 'amrlms_settings_fields', $this->setting_option_fields, $this->settings_section_key );
+
+			parent::load_settings_fields();
+		}
+
+		/**
+		 * Filter the section saved values.
+		 *
+		 * @since 3.6.0
+		 *
+		 * @param array  $value                An array of setting fields values.
+		 * @param array  $oal_value            An array of setting fields old values.
+		 * @param string $settings_section_key Settings section key.
+		 * @param string $settings_screen_id   Settings screen ID.
+		 */
+		public function filter_section_save_fields( $value, $oal_value, $settings_section_key, $settings_screen_id ) {
+			if ( $settings_section_key === $this->settings_section_key ) {
+				if ( ! isset( $value['enabled'] ) ) {
+					$value['enabled'] = '';
+				}
+
+				if ( isset( $_POST['amrlms_settings_emails_list_nonce'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Missing
+					if ( ! is_array( $oal_value ) ) {
+						$oal_value = array();
+					}
+
+					foreach ( $value as $value_idx => $value_val ) {
+						$oal_value[ $value_idx ] = $value_val;
+					}
+
+					$value = $oal_value;
+				}
+			}
+
+			return $value;
+		}
+
+		// End of functions.
+	}
+}
+add_action(
+	'amrlms_settings_sections_init',
+	function() {
+		AmrLms_Settings_Section_Emails_Group_Purchase_Success::add_section_instance();
+	}
+);

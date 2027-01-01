@@ -1,0 +1,43 @@
+# -----------------------------------------------------------------------------
+# Amr LMS (.gitignore)
+# -----------------------------------------------------------------------------
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+
+# Backup / temporary files
+*.bak
+*.orig
+*.rej
+*.tmp
+*.po~
+
+# Local environment / secrets (root-level only)
+# NOTE: vendor .pem certificates and demo/template .zip files ARE tracked.
+/.env
+/.env.*
+/*.pem
+/*.key
+/*.sql
+/*.sqlite
+/*.db
+
+# Local tooling / dependencies (none are used, but guard against them)
+node_modules/
+.cache/
+.phpunit.result.cache
+
+# Editor / IDE settings
+.idea/
+.vscode/
+
+# Local backups
+/backups/
