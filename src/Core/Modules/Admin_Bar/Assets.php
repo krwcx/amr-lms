@@ -37,7 +37,7 @@ class Assets {
 	public function register_scripts(): void {
 		Asset::add( 'amrlms-admin-bar', 'styles.css' )
 			->add_dependency( 'dashicons' )
-			->add_style_data( 'rtl', true )
+				->add_style_data( 'rtl', 'replace' )
 			->add_to_group( self::$group )
 			->set_path( 'src/assets/dist/css/admin-bar', false )
 			->register();

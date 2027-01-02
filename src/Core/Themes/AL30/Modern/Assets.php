@@ -45,6 +45,7 @@ class Assets {
 			->add_to_group( self::GROUP )
 			->set_path( 'themes/al30/assets' )
 			->add_dependency( 'dashicons' )
+				->add_style_data( 'rtl', 'replace' )
 			->register();
 
 		Asset::add( 'amrlms-al30-modern-script', 'js/themes/al30/modern/main.js' )
