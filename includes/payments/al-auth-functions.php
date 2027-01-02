@@ -328,3 +328,101 @@ if ( ! function_exists( 'amrlms_registration_shortcode' ) ) {
 	}
 }
 add_shortcode( 'al_registration', 'amrlms_registration_shortcode' );
+
+if ( ! function_exists( 'amrlms_login_form' ) ) {
+	/**
+	 * Renders the login form.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param array<string, mixed> $args Form arguments: redirect_to (string).
+	 *
+	 * @return string
+	 */
+	function amrlms_login_form( array $args = array() ): string {
+		$redirect = isset( $args['redirect_to'] ) ? (string) $args['redirect_to'] : '';
+		$redirect = amrlms_get_registration_redirect( $redirect );
+
+		ob_start();
+		?>
+		<div class="al-login">
+			<?php
+			wp_login_form(
+				array(
+					'echo'           => true,
+					'redirect'       => $redirect,
+					'form_id'        => 'amrlms-login-form',
+					'label_username' => esc_html__( 'Username or email address', 'amrlms' ),
+					'label_password' => esc_html__( 'Password', 'amrlms' ),
+					'label_remember' => esc_html__( 'Remember me', 'amrlms' ),
+					'label_log_in'   => esc_html__( 'Log in', 'amrlms' ),
+					'remember'       => true,
+				)
+			);
+			?>
+			<p class="al-login__links">
+				<a class="al-login__lost" href="<?php echo esc_url( wp_lostpassword_url( $redirect ) ); ?>">
+					<?php esc_html_e( 'Lost your password?', 'amrlms' ); ?>
+				</a>
+			</p>
+			<p class="al-login__links">
+				<?php
+				printf(
+					/* translators: %s: registration link. */
+					esc_html__( 'New here? %s', 'amrlms' ),
+					'<a class="al-login__register" href="' . esc_url( amrlms_get_registration_url( $redirect ) ) . '">' . esc_html__( 'Create an account', 'amrlms' ) . '</a>'
+				);
+				?>
+			</p>
+		</div>
+		<?php
+
+		return (string) ob_get_clean();
+	}
+}
+
+if ( ! function_exists( 'amrlms_login_form_shortcode' ) ) {
+	/**
+	 * Renders the `[al_login]` shortcode.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param array<string, mixed> $atts Shortcode attributes.
+	 *
+	 * @return string
+	 */
+	function amrlms_login_form_shortcode( $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'redirect_to' => '',
+			),
+			(array) $atts,
+			'al_login'
+		);
+
+		if ( is_user_logged_in() ) {
+			$history_url = amrlms_get_purchase_history_page_id() > 0 ? (string) get_permalink( amrlms_get_purchase_history_page_id() ) : '';
+
+			$html = '<p>' . esc_html__( 'You are logged in.', 'amrlms' ) . '</p>';
+
+			if ( '' !== $history_url ) {
+				$html .= '<p><a class="al-button" href="' . esc_url( $history_url ) . '">' . esc_html__( 'View your purchase history', 'amrlms' ) . '</a></p>';
+			}
+
+			return $html;
+		}
+
+		$redirect = (string) $atts['redirect_to'];
+
+		if ( '' === $redirect && isset( $_GET['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$redirect = sanitize_text_field( wp_unslash( $_GET['redirect_to'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		return amrlms_login_form(
+			array(
+				'redirect_to' => $redirect,
+			)
+		);
+	}
+}
+add_shortcode( 'al_login', 'amrlms_login_form_shortcode' );

@@ -130,6 +130,19 @@ if ( ! function_exists( 'amrlms_get_purchase_history_page_id' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_get_login_page_id' ) ) {
+	/**
+	 * Returns the login page ID.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @return int
+	 */
+	function amrlms_get_login_page_id(): int {
+		return amrlms_get_or_create_commerce_page( 'login', 'lms-login', __( 'Login', 'amrlms' ), '[al_login]' );
+	}
+}
+
 /* -------------------------------------------------------------------------
  * URLs
  * ---------------------------------------------------------------------- */
@@ -164,7 +177,29 @@ if ( ! function_exists( 'amrlms_get_registration_url' ) ) {
 		$url     = $page_id > 0 ? (string) get_permalink( $page_id ) : wp_registration_url();
 
 		if ( '' !== $redirect_to ) {
-			$url = add_query_arg( 'redirect_to', rawurlencode( $redirect_to ), $url );
+			$url = add_query_arg( 'redirect_to', $redirect_to, $url );
+		}
+
+		return $url;
+	}
+}
+
+if ( ! function_exists( 'amrlms_get_login_url' ) ) {
+	/**
+	 * Returns the login URL, optionally with a redirect target.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param string $redirect_to Optional URL to redirect to after logging in.
+	 *
+	 * @return string
+	 */
+	function amrlms_get_login_url( string $redirect_to = '' ): string {
+		$page_id = amrlms_get_login_page_id();
+		$url     = $page_id > 0 ? (string) get_permalink( $page_id ) : wp_login_url();
+
+		if ( '' !== $redirect_to ) {
+			$url = add_query_arg( 'redirect_to', $redirect_to, $url );
 		}
 
 		return $url;
@@ -552,9 +587,9 @@ if ( ! function_exists( 'amrlms_checkout_shortcode' ) ) {
 					<p>
 						<?php
 						printf(
-							/* translators: %s: register link. */
+							/* translators: %s: login link. */
 							esc_html__( 'Have an account? %s', 'amrlms' ),
-							'<a href="' . esc_url( wp_login_url( $cart_url ) ) . '">' . esc_html__( 'Log in', 'amrlms' ) . '</a>'
+							'<a href="' . esc_url( amrlms_get_login_url( $cart_url ) ) . '">' . esc_html__( 'Log in', 'amrlms' ) . '</a>'
 						);
 						?>
 					</p>

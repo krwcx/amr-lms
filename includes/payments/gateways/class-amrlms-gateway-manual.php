@@ -116,7 +116,7 @@ if ( ! class_exists( 'AmrLms_Gateway_Manual' ) ) {
 	}
 }
 
-add_action(
+add_filter(
 	'amrlms_payment_gateways',
 	static function ( $gateways ) {
 		if ( ! is_array( $gateways ) ) {

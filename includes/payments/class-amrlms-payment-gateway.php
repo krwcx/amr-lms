@@ -84,6 +84,17 @@ if ( ! class_exists( 'AmrLms_Payment_Gateway' ) ) {
 		}
 
 		/**
+		 * Returns the option name the gateway settings are stored in.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @return string
+		 */
+		public function get_option_name(): string {
+			return (string) $this->option_name;
+		}
+
+		/**
 		 * Returns the gateway title.
 		 *
 		 * @since 5.5.0

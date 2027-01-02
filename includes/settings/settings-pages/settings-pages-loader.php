@@ -31,6 +31,7 @@ require_once __DIR__ . '/class-al-settings-page-assignments-options.php';
 
 require_once __DIR__ . '/class-al-settings-page-general.php';
 require_once __DIR__ . '/class-al-settings-page-emails.php';
+require_once __DIR__ . '/class-al-settings-page-payments.php';
 if ( ( defined( 'AMRLMS_TRANSLATIONS' ) ) && ( AMRLMS_TRANSLATIONS === true ) ) {
 	require_once __DIR__ . '/class-al-settings-page-translations.php';
 }
