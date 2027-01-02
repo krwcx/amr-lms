@@ -155,12 +155,10 @@ function amrlms_courseinfo( $attr = array(), $content = '', $shortcode_slug = 'c
 			$shortcode_atts[ $shortcode_atts['show'] ] = '';
 
 			$course = get_post( $shortcode_atts['course_id'] );
-						if ( ( $course ) && ( is_a( $course, 'WP_Post' ) ) && function_exists( 'amrlms_get_course_product' ) ) {
-								$wc_product = amrlms_get_course_product( $shortcode_atts['course_id'] );
+			$product = $course ? \AmrLms\Core\Models\Product::find( $course->ID ) : null;
 
-								if ( $wc_product ) {
-										$shortcode_atts[ $shortcode_atts['show'] ] = $wc_product->get_price_html();
-								}
+			if ( $product ) {
+				$shortcode_atts[ $shortcode_atts['show'] ] = $product->get_display_price();
 			}
 
 			/** This filter is documented in includes/quiz/al-quiz-info-shortcode.php */

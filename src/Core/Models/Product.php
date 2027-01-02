@@ -579,12 +579,6 @@ class Product extends Post {
 	 * @return float
 	 */
 	public function get_price(): float {
-		$wc_product = $this->get_wc_product();
-
-		if ( $wc_product ) {
-			return amrlms_get_price_as_float( (string) $wc_product->get_price() );
-		}
-
 		return amrlms_get_price_as_float( (string) ( $this->get_pricing_settings()['price'] ?? 0.0 ) );
 	}
 
@@ -611,20 +605,12 @@ class Product extends Post {
 	 * Returns the display price.
 	 *
 	 * @since 4.6.0
-	 * @since 5.4.0 Returns the WooCommerce product price HTML when a product is assigned.
 	 *
 	 * @return string
 	 */
 	public function get_display_price(): string {
-		$wc_product = $this->get_wc_product();
-
-		if ( $wc_product ) {
-			$price         = strval( $wc_product->get_price() );
-			$display_price = $wc_product->get_price_html();
-		} else {
-			$price         = strval( $this->get_pricing_settings()['price'] ?? '' );
-			$display_price = $this->get_formatted_display_price( $price );
-		}
+		$price         = strval( $this->get_pricing_settings()['price'] ?? '' );
+		$display_price = $this->get_formatted_display_price( $price );
 
 		/**
 		 * Filters product display price.
@@ -962,10 +948,9 @@ class Product extends Post {
 	public function get_pricing( $user = null ): AmrLms_Pricing_DTO {
 		$user             = $this->map_user( $user );
 		$pricing_settings = $this->get_pricing_settings( $user );
-		$wc_product       = $this->get_wc_product();
 
 		$pricing = array(
-			'currency'              => $wc_product ? get_woocommerce_currency() : amrlms_get_currency_code(),
+			'currency'              => amrlms_get_currency_code(),
 			'price'                 => isset( $pricing_settings['price'] )
 				? amrlms_get_price_as_float( strval( $pricing_settings['price'] ) )
 				: 0,

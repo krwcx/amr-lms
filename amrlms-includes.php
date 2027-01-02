@@ -238,6 +238,16 @@ require_once dirname( __FILE__ ) . '/includes/al-woocommerce-functions.php';
 require_once dirname( __FILE__ ) . '/includes/payments/al-transaction-functions.php';
 
 /**
+ * AmrLms Native Commerce: cart, payment gateway API, orders, checkout and registration.
+ */
+require_once dirname( __FILE__ ) . '/includes/payments/class-amrlms-cart.php';
+require_once dirname( __FILE__ ) . '/includes/payments/class-amrlms-payment-gateway.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-order-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-checkout-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-auth-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/gateways/class-amrlms-gateway-manual.php';
+
+/**
  * AmrLms Loggers.
  */
 require_once dirname( __FILE__ ) . '/includes/loggers/init.php';

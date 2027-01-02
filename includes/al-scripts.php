@@ -328,6 +328,8 @@ function amrlms_get_front_asset_shortcodes() {
 		'amrlms_login',
 		'al_registration',
 		'amrlms_registration',
+		'al_checkout',
+		'al_purchase_history',
 		'LDAdvQuiz',
 		'LDAdvQuiz_toplist',
 	);

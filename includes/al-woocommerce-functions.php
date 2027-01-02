@@ -104,26 +104,27 @@ if ( ! function_exists( 'amrlms_get_course_product' ) ) {
 
 if ( ! function_exists( 'amrlms_get_product_add_to_cart_link' ) ) {
 	/**
-	 * Returns the add-to-cart URL for a WooCommerce product on a course or group page.
+	 * Returns the add-to-cart URL for a course or group.
+	 *
+	 * Uses the native Amr LMS cart since 5.5.0; the `$product` argument is kept
+	 * for backwards compatibility and ignored.
 	 *
 	 * @since 5.4.0
+	 * @since 5.5.0 Returns the native Amr LMS cart URL.
 	 *
-	 * @param int        $post_id Course or group post ID.
-	 * @param WC_Product $product WooCommerce product object.
+	 * @param int         $post_id Course or group post ID.
+	 * @param object|null $product Unused. Former WooCommerce product object.
 	 *
 	 * @return string
 	 */
-	function amrlms_get_product_add_to_cart_link( $post_id, $product ): string {
-		if ( ! $product ) {
+	function amrlms_get_product_add_to_cart_link( $post_id, $product = null ): string {
+		$post_id = absint( $post_id );
+
+		if ( 0 === $post_id || ! function_exists( 'amrlms_get_add_to_cart_url' ) ) {
 			return '';
 		}
 
-		$permalink = get_permalink( absint( $post_id ) );
-		if ( empty( $permalink ) ) {
-			return $product->add_to_cart_url();
-		}
-
-		return add_query_arg( 'add-to-cart', $product->get_id(), $permalink );
+		return amrlms_get_add_to_cart_url( $post_id );
 	}
 }
 
@@ -154,23 +155,30 @@ if ( ! function_exists( 'amrlms_get_enroll_button_label' ) ) {
 
 if ( ! function_exists( 'amrlms_get_course_purchase_button' ) ) {
 	/**
-	 * Returns the WooCommerce purchase button HTML for a course.
+	 * Returns the purchase button HTML for a course.
 	 *
 	 * @since 5.3.3
+	 * @since 5.5.0 Uses the native Amr LMS cart instead of WooCommerce.
 	 *
 	 * @param int $course_id Course post ID.
 	 *
 	 * @return string Button HTML or empty string when not purchasable.
 	 */
 	function amrlms_get_course_purchase_button( $course_id = 0 ): string {
-		$product = amrlms_get_course_product( $course_id );
-		if ( ! $product || ! $product->is_purchasable() ) {
+		$course_id = absint( $course_id ? $course_id : get_the_ID() );
+		$product   = \AmrLms\Core\Models\Product::find( $course_id );
+
+		if ( ! $product || ! $product->can_be_purchased() ) {
 			return '';
 		}
 
-		$price_html = $product->get_price_html();
-		$url        = amrlms_get_product_add_to_cart_link( $course_id, $product );
+		$price_html = $product->get_display_price();
+		$url        = amrlms_get_product_add_to_cart_link( $course_id );
 		$text       = amrlms_get_enroll_button_label( $course_id, $product );
+
+		if ( empty( $url ) ) {
+			return '';
+		}
 
 		$html = '';
 		if ( ! empty( $price_html ) ) {
@@ -178,7 +186,7 @@ if ( ! function_exists( 'amrlms_get_course_purchase_button' ) ) {
 		}
 
 		$html .= sprintf(
-			'<a href="%1$s" data-quantity="1" class="button add_to_cart_button ajax_add_to_cart al-button" rel="nofollow">%2$s</a>',
+			'<a href="%1$s" data-quantity="1" class="button add_to_cart_button al-button" rel="nofollow">%2$s</a>',
 			esc_url( $url ),
 			esc_html( $text )
 		);
@@ -374,23 +382,30 @@ if ( ! function_exists( 'amrlms_get_group_product' ) ) {
 
 if ( ! function_exists( 'amrlms_get_group_purchase_button' ) ) {
 	/**
-	 * Returns the WooCommerce purchase button HTML for a group.
+	 * Returns the purchase button HTML for a group.
 	 *
 	 * @since 5.4.0
+	 * @since 5.5.0 Uses the native Amr LMS cart instead of WooCommerce.
 	 *
 	 * @param int $group_id Group post ID.
 	 *
 	 * @return string Button HTML or empty string when not purchasable.
 	 */
 	function amrlms_get_group_purchase_button( $group_id = 0 ): string {
-		$product = amrlms_get_group_product( $group_id );
-		if ( ! $product || ! $product->is_purchasable() ) {
+		$group_id = absint( $group_id ? $group_id : get_the_ID() );
+		$product  = \AmrLms\Core\Models\Product::find( $group_id );
+
+		if ( ! $product || ! $product->can_be_purchased() ) {
 			return '';
 		}
 
-		$price_html = $product->get_price_html();
-		$url        = amrlms_get_product_add_to_cart_link( $group_id, $product );
+		$price_html = $product->get_display_price();
+		$url        = amrlms_get_product_add_to_cart_link( $group_id );
 		$text       = amrlms_get_enroll_button_label( $group_id, $product );
+
+		if ( empty( $url ) ) {
+			return '';
+		}
 
 		$html = '';
 		if ( ! empty( $price_html ) ) {
@@ -398,7 +413,7 @@ if ( ! function_exists( 'amrlms_get_group_purchase_button' ) ) {
 		}
 
 		$html .= sprintf(
-			'<a href="%1$s" data-quantity="1" class="button add_to_cart_button ajax_add_to_cart al-button" rel="nofollow">%2$s</a>',
+			'<a href="%1$s" data-quantity="1" class="button add_to_cart_button al-button" rel="nofollow">%2$s</a>',
 			esc_url( $url ),
 			esc_html( $text )
 		);

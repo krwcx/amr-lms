@@ -138,15 +138,15 @@ function amrlms_groupinfo_shortcode( $attr = array(), $content = '', $shortcode_
 				return apply_filters( 'amrlms_groupinfo', $shortcode_atts[ $shortcode_atts['show'] ], $shortcode_atts );
 
 			case 'group_price':
-							$shortcode_atts[ $shortcode_atts['show'] ] = '';
+				$shortcode_atts[ $shortcode_atts['show'] ] = '';
 
-							if ( function_exists( 'amrlms_get_group_product' ) ) {
-									$wc_product = amrlms_get_group_product( $shortcode_atts['group_id'] );
+				$group   = get_post( $shortcode_atts['group_id'] );
+				$product = $group ? \AmrLms\Core\Models\Product::find( $group->ID ) : null;
 
-									if ( $wc_product ) {
-											$shortcode_atts[ $shortcode_atts['show'] ] = $wc_product->get_price_html();
-									}
-							}
+				if ( $product ) {
+					$shortcode_atts[ $shortcode_atts['show'] ] = $product->get_display_price();
+				}
+
 				/** This filter is documented in includes/shortcodes/al_groupinfo.php */
 				return apply_filters( 'amrlms_groupinfo', $shortcode_atts[ $shortcode_atts['show'] ], $shortcode_atts );
 

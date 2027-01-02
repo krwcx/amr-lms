@@ -59,6 +59,7 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 			$this->settings_fields_map = array(
 				'group_price_type'                      => 'group_price_type',
 				'group_product'                         => 'group_product',
+				'group_price'                           => 'group_price',
 
 				Group_Access_Settings::$fieal_start_date => Group_Access_Settings::$fieal_start_date,
 				Group_Access_Settings::$fieal_end_date   => Group_Access_Settings::$fieal_end_date,
@@ -232,8 +233,34 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 							),
 						),
 					),
-				),
-			);
+				),				'group_price'   => array(
+					'name'      => 'group_price',
+					'label'     => esc_html__( 'Price', 'amrlms' ),
+					'type'      => 'number',
+					'value'     => $this->setting_option_values['group_price'],
+					'help_text' => sprintf(
+						// translators: placeholder: Group.
+						esc_html_x( 'Price charged for this %s through the Amr LMS checkout.', 'placeholder: group', 'amrlms' ),
+						amrlms_get_custom_label_lower( 'group' )
+					),
+					'attrs'     => array(
+						'step' => '0.01',
+						'min'  => '0',
+					),
+					'default'   => '',
+					'rest'      => array(
+						'show_in_rest' => AmrLms_REST_API::enabled(),
+						'rest_args'    => array(
+							'schema' => array(
+								'fieal_key'   => 'group_price',
+								// translators: placeholder: Group.
+								'description' => sprintf( esc_html_x( 'Price of the %s', 'placeholder: Group', 'amrlms' ), amrlms_get_custom_label( 'group' ) ),
+								'type'        => 'number',
+								'default'     => 0,
+							),
+						),
+					),
+				),			);
 
 			parent::load_settings_fields();
 			$this->settings_sub_option_fields['group_price_type_closed_fields'] = $this->setting_option_fields;
@@ -408,6 +435,10 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 
 				if ( ! isset( $settings_values['group_product'] ) ) {
 					$settings_values['group_product'] = '';
+				}
+
+				if ( ! isset( $settings_values['group_price'] ) ) {
+					$settings_values['group_price'] = '';
 				}
 
 				/** This filter is documented in includes/settings/settings-metaboxes/class-al-settings-metabox-course-access-settings.php */

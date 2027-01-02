@@ -318,16 +318,10 @@ function amrlms_course_grid_prepare_template_post_attributes( $post, $atts = [],
 	}
 
 	$price_html = '';
-	$wc_product = null;
+	$lms_product = in_array( $post->post_type, array( 'amrlms-courses', 'groups' ), true ) ? \AmrLms\Core\Models\Product::find( $post->ID ) : null;
 
-	if ( $post->post_type == 'amrlms-courses' && function_exists( 'amrlms_get_course_product' ) ) {
-		$wc_product = amrlms_get_course_product( $post->ID );
-	} elseif ( $post->post_type == 'groups' && function_exists( 'amrlms_get_group_product' ) ) {
-		$wc_product = amrlms_get_group_product( $post->ID );
-	}
-
-	if ( $wc_product ) {
-		$price_html = $wc_product->get_price_html();
+	if ( $lms_product ) {
+		$price_html = $lms_product->get_display_price();
 	}
 
 	if ( empty( $price ) ) {

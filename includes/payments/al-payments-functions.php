@@ -243,12 +243,8 @@ function amrlms_get_course_price( $course = null, int $user_id = 0 ): array {
 		'price' => '',
 	);
 
-	// The price is determined by the WooCommerce product assigned to the course.
-	$wc_product = function_exists( 'amrlms_get_course_product' ) ? amrlms_get_course_product( $course->ID ) : null;
-
-	if ( $wc_product ) {
-		$pricing['price'] = $wc_product->get_price();
-	}
+	// Native Amr LMS pricing: the price comes from the course settings.
+	$pricing['price'] = amrlms_get_setting( $course->ID, 'course_price' );
 
 	/**
 	 * Filters price details for a course.
@@ -299,12 +295,8 @@ function amrlms_get_group_price( $group = null, int $user_id = 0 ): array {
 		'price' => '',
 	);
 
-	// The price is determined by the WooCommerce product assigned to the group.
-	$wc_product = function_exists( 'amrlms_get_group_product' ) ? amrlms_get_group_product( $group->ID ) : null;
-
-	if ( $wc_product ) {
-		$pricing['price'] = $wc_product->get_price();
-	}
+	// Native Amr LMS pricing: the price comes from the group settings.
+	$pricing['price'] = amrlms_get_setting( $group->ID, 'group_price' );
 
 	/**
 	 * Filter Group Price details.

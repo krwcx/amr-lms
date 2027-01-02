@@ -272,13 +272,7 @@ if ( is_user_logged_in() && isset( $has_access ) && $has_access ) :
 			<span class="al-course-status-price">
 				<?php
 				if ( ! empty( $group_pricing['price'] ) ) {
-					$wc_product = function_exists( 'amrlms_get_group_product' ) ? amrlms_get_group_product( $group_id ) : null;
-
-					if ( $wc_product ) {
-						echo wp_kses_post( $wc_product->get_price_html() );
-					} else {
-						echo wp_kses_post( amrlms_get_price_formatted( $group_pricing['price'] ) );
-					}
+					echo wp_kses_post( amrlms_get_price_formatted( $group_pricing['price'] ) );
 				} elseif ( in_array( $group_pricing['type'], array( 'closed', 'free' ), true ) ) {
 					/**
 					 * Filters label to be displayed when there is no price set for a course or it is closed.
@@ -361,14 +355,15 @@ if ( is_user_logged_in() && isset( $has_access ) && $has_access ) :
 						case ( 'closed' ):
 							$button = '';
 
-							// Closed products sold via WooCommerce show an add-to-cart (Enroll Now) button.
-							if ( function_exists( 'amrlms_get_group_product' ) && function_exists( 'amrlms_get_product_add_to_cart_link' ) ) {
-								$al_wc_product = amrlms_get_group_product( $group_id );
-								if ( $al_wc_product && $al_wc_product->is_purchasable() ) {
+							// Paid groups use the native Amr LMS cart.
+							if ( function_exists( 'amrlms_get_add_to_cart_url' ) && $al_product && $al_product->can_be_purchased( $user_id ) ) {
+								$group_has_price = amrlms_get_price_as_float( (string) $group_pricing['price'] ) > 0;
+
+								if ( $group_has_price ) {
 									$button = sprintf(
-										'<a href="%1$s" data-quantity="1" class="button add_to_cart_button ajax_add_to_cart al-button" rel="nofollow">%2$s</a>',
-										esc_url( amrlms_get_product_add_to_cart_link( $group_id, $al_wc_product ) ),
-									esc_html( amrlms_get_enroll_button_label( $group_id, $al_wc_product ) )
+										'<a href="%1$s" data-quantity="1" class="button add_to_cart_button al-button" rel="nofollow">%2$s</a>',
+										esc_url( amrlms_get_add_to_cart_url( $group_id ) ),
+										esc_html( amrlms_get_enroll_button_label( $group_id, $al_product ) )
 									);
 								}
 							}
