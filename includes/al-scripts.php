@@ -25,6 +25,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 function amrlms_load_resources() {
 	global $amrlms_assets_loaded;
 
+	if ( ! amrlms_should_load_front_assets() ) {
+		return;
+	}
+
 	wp_enqueue_style(
 		'amrlms_style',
 		AMRLMS_LMS_PLUGIN_URL . 'assets/css/style' . amrlms_min_asset() . '.css',
@@ -155,8 +159,24 @@ function amrlms_load_resources() {
 		$amrlms_assets_loaded['scripts']['amrlms-password-strength-meter'] = __FUNCTION__;
 	}
 
-	/** This filter is documented in includes/al-misc-functions.php */
-	if ( true === apply_filters( 'amrlms_responsive_video', true, get_post_type(), get_the_ID() ) ) {
+	/**
+	 * This filter is documented in includes/al-misc-functions.php.
+	 *
+	 * Only lessons, topics and quizzes can contain lesson videos, so the stylesheet
+	 * is not needed on course/group pages and other LMS post types.
+	 */
+	$video_post_types = array_filter(
+		array(
+			amrlms_get_post_type_slug( 'lesson' ),
+			amrlms_get_post_type_slug( 'topic' ),
+			amrlms_get_post_type_slug( 'quiz' ),
+		)
+	);
+
+	if (
+		( ! empty( $video_post_types ) && is_singular( $video_post_types ) )
+		&& ( true === apply_filters( 'amrlms_responsive_video', true, get_post_type(), get_the_ID() ) )
+	) {
 		$filepath = amrlms_LMS::get_template( 'amrlms_lesson_video.css', null, null, true );
 		if ( ! empty( $filepath ) ) {
 			wp_enqueue_style( 'amrlms_lesson_video', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
@@ -199,6 +219,127 @@ add_action( 'wp_enqueue_scripts', 'amrlms_load_resources', apply_filters( 'amrlm
  * @global array $amrlms_shortcode_used
  * @global array $amrlms_post_types
  */
+function amrlms_should_load_front_assets() {
+	$post_types = function_exists( 'amrlms_get_post_types' ) ? (array) amrlms_get_post_types() : array();
+	$load       = false;
+
+	if (
+		( ! empty( $post_types ) && ( is_singular( $post_types ) || is_post_type_archive( $post_types ) ) )
+		|| is_customize_preview()
+	) {
+		$load = true;
+	}
+
+	if ( ! $load && ! empty( $post_types ) ) {
+		$taxonomies = get_object_taxonomies( $post_types );
+
+		if ( ! empty( $taxonomies ) && is_tax( $taxonomies ) ) {
+			$load = true;
+		}
+	}
+
+	if ( ! $load ) {
+		$post = get_post();
+
+		if ( $post instanceof WP_Post ) {
+			// Content that embeds LMS shortcodes or blocks.
+			foreach ( amrlms_get_front_asset_shortcodes() as $shortcode ) {
+				if ( has_shortcode( $post->post_content, $shortcode ) ) {
+					$load = true;
+					break;
+				}
+			}
+
+			if ( ! $load && false !== strpos( $post->post_content, '<!-- wp:amrlms/' ) ) {
+				$load = true;
+			}
+
+			// Elementor documents that contain LMS widgets or LMS shortcode widgets.
+			if ( ! $load ) {
+				$elementor_data = get_post_meta( $post->ID, '_elementor_data', true );
+
+				if (
+					is_string( $elementor_data )
+					&& preg_match( '/"widgetType":"(al-[a-z0-9_-]+|amrlms[a-z0-9_-]*|shortcode)"/i', $elementor_data )
+					&& preg_match( '/(al_course|al_lesson|al_topic|al_quiz|al_group|al_profile|al_infobar|al_materials|al_navigation|al_propanel|al_reports|al_notifications|courseinfo|groupinfo|quizinfo|\[amrlms_|\[al_|\[ld_)/i', $elementor_data )
+				) {
+					$load = true;
+				}
+			}
+		}
+	}
+
+	/**
+	 * Filters whether the Amr LMS front-end styles and scripts are loaded on the current request.
+	 *
+	 * @since 4.23.0
+	 *
+	 * @param bool $load Whether to load the LMS assets.
+	 */
+	return (bool) apply_filters( 'amrlms_load_front_assets', $load );
+}
+
+/**
+ * Returns the shortcodes that require the Amr LMS front-end assets.
+ *
+ * @since 4.23.0
+ *
+ * @return string[]
+ */
+function amrlms_get_front_asset_shortcodes() {
+	$shortcodes = array(
+		'al_certificate',
+		'al_course_certificate',
+		'al_course_expire_status',
+		'al_course_info',
+		'al_course_list',
+		'al_course_resume',
+		'al_group',
+		'al_group_list',
+		'al_infobar',
+		'al_lesson_list',
+		'al_materials',
+		'al_navigation',
+		'al_notifications',
+		'al_profile',
+		'al_propanel',
+		'al_quiz',
+		'al_quiz_complete',
+		'al_quiz_list',
+		'al_reports',
+		'al_topic_list',
+		'al_user_course_points',
+		'amrlms_course_grid',
+		'amrlms_course_progress',
+		'amrlms_group_user_list',
+		'amrlms_user_status',
+		'course_complete',
+		'course_content',
+		'course_inprogress',
+		'course_notstarted',
+		'courseinfo',
+		'groupinfo',
+		'quizinfo',
+		'student',
+		'user_groups',
+		'usermeta',
+		'visitor',
+		'al_login',
+		'amrlms_login',
+		'al_registration',
+		'amrlms_registration',
+	);
+
+	/**
+	 * Filters the shortcodes that require the Amr LMS front-end assets.
+	 *
+	 * @since 4.23.0
+	 *
+	 * @param string[] $shortcodes Shortcode tags.
+	 */
+	return (array) apply_filters( 'amrlms_front_asset_shortcodes', $shortcodes );
+}
+
 function amrlms_unload_resources() {
 	global $amrlms_shortcode_used;
 	global $amrlms_assets_loaded;

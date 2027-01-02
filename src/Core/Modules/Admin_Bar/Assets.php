@@ -51,6 +51,11 @@ class Assets {
 	 * @return void
 	 */
 	public function enqueue_scripts(): void {
+		// The stylesheet only targets admin bar nodes, no bar means nothing to style.
+		if ( ! is_admin_bar_showing() ) {
+			return;
+		}
+
 		Base_Assets::instance()->enqueue_group( self::$group );
 	}
 }

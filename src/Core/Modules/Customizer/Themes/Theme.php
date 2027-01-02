@@ -198,6 +198,22 @@ abstract class Theme {
 	}
 
 	/**
+	 * Returns whether a CSS rule must be output for a Setting that uses its default value.
+	 *
+	 * By default a Setting using its default value outputs nothing, because the static stylesheet
+	 * is compiled with the same defaults. Themes can override this when their defaults are dynamic.
+	 *
+	 * @since 4.23.0
+	 *
+	 * @param Setting $setting Setting DTO object.
+	 *
+	 * @return bool True to output the rule even though the value equals the default.
+	 */
+	protected function should_output_default( Setting $setting ): bool {
+		return false;
+	}
+
+	/**
 	 * Returns whether the required Theme is active within AmrLms for the Customizer theme.
 	 * Outputs the CSS for each of our Settings. When hooking this to wp_enqueue_scripts,
 	 * make sure you use a later priority than what the original CSS handle is being enqueue'd at.
@@ -209,6 +225,10 @@ abstract class Theme {
 	 * @return void
 	 */
 	public function output_css(): void {
+		if ( function_exists( 'amrlms_should_load_front_assets' ) && ! amrlms_should_load_front_assets() ) {
+			return;
+		}
+
 		$settings = $this->parse_config( $this->get_config() );
 
 		$css = '';
@@ -336,22 +356,23 @@ abstract class Theme {
 
 		$value = Cast::to_string( $value );
 
-		if (
-			strlen( $value ) === 0
-			|| $value === $setting->default // Ignore default values to prevent styling overriding.
-		) {
+		if ( strlen( $value ) === 0 ) {
+			return '';
+		}
+
+		// Ignore default values to prevent styling overriding, unless the default is still
+		// required because the static CSS does not contain it (e.g. a custom palette colour).
+		if ( $value === $setting->default && ! $this->should_output_default( $setting ) ) {
 			return '';
 		}
 
 		$rule = sprintf(
-			'%s {
-				%s: %s%s%s;
-			}',
+			'%s{%s:%s%s%s}',
 			$setting->selector,
 			$setting->property,
 			$value,
 			$setting->unit,
-			$setting->important ? ' !important' : ''
+			$setting->important ? '!important' : ''
 		);
 
 		if ( empty( $setting->supports ) ) {
@@ -367,26 +388,16 @@ abstract class Theme {
 					// Replicates the hover/focus states pre-4.21.3.
 					case 'button-hover':
 						$rule .= sprintf(
-							'%s:hover {
-								%s: %s%s%s;
-							}',
+							'%s:hover{opacity:0.85%s}',
 							$selector,
-							'opacity',
-							0.85,
-							'',
-							$setting->important ? ' !important' : ''
+							$setting->important ? '!important' : ''
 						);
 						break;
 					case 'button-focus':
 						$rule .= sprintf(
-							'%s:focus {
-								%s: %s%s%s;
-							}',
+							'%s:focus{opacity:0.75%s}',
 							$selector,
-							'opacity',
-							0.75,
-							'',
-							$setting->important ? ' !important' : ''
+							$setting->important ? '!important' : ''
 						);
 						break;
 					default:

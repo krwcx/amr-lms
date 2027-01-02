@@ -9,7 +9,7 @@
 
 namespace AmrLms\Core\Modules\Customizer\Themes;
 
-use AmrLms_Settings_Section;
+use AmrLms\Core\Modules\Customizer\DTO\Setting;
 
 /**
  * AL30 Customizer Registration Class.
@@ -21,11 +21,20 @@ use AmrLms_Settings_Section;
  */
 class AL30 extends Theme {
 	/**
+	 * Theme mod prefix used for the palette colours.
+	 *
+	 * @since 4.23.0
+	 *
+	 * @var string
+	 */
+	private const PALETTE_PREFIX = 'amrlms_al30_palette_';
+
+	/**
 	 * Colors.
 	 *
 	 * @since 4.15.0
 	 *
-	 * @var array{primary: string, secondary: string, tertiary: string}
+	 * @var array{primary: string, secondary: string, tertiary: string, error: string}
 	 */
 	private array $colors;
 
@@ -37,27 +46,8 @@ class AL30 extends Theme {
 	 * @return void
 	 */
 	public function __construct() {
-		$colors = wp_parse_args(
-			array_filter(
-				[
-					'primary'   => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_primary' ) ),
-					'secondary' => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_secondary' ) ),
-					'tertiary'  => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_tertiary' ) ),
-				]
-			),
-			// If the values are empty or invalid, we want to keep them in this case.
-			[
-				'primary'   => sanitize_hex_color( constant( 'al_30_COLOR_PRIMARY' ) ),
-				'secondary' => sanitize_hex_color( constant( 'al_30_COLOR_SECONDARY' ) ),
-				'tertiary'  => sanitize_hex_color( constant( 'al_30_COLOR_TERTIARY' ) ),
-			]
-		);
-
-		/** This filter is documented in themes/al30/includes/helpers.php */
-		$this->colors = apply_filters(
-			'amrlms_30_custom_colors',
-			$colors
-		);
+		// The palette lives in the Customizer (theme mods), see amrlms_al30_get_palette().
+		$this->colors = amrlms_al30_get_palette();
 	}
 
 	/**
@@ -76,6 +66,41 @@ class AL30 extends Theme {
 	 */
 	public function get_css_handle(): string {
 		return 'amrlms-front';
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * The AL30 static CSS is compiled with the plugin constants while the Customizer defaults come
+	 * from the palette. When a palette colour differs from its constant, the settings that are still
+	 * using their default value have to be printed too, otherwise the static CSS would win.
+	 *
+	 * @since 4.23.0
+	 */
+	protected function should_output_default( Setting $setting ): bool {
+		$constants = [
+			'primary'   => defined( 'al_30_COLOR_PRIMARY' ) ? strtolower( (string) al_30_COLOR_PRIMARY ) : '',
+			'secondary' => defined( 'al_30_COLOR_SECONDARY' ) ? strtolower( (string) al_30_COLOR_SECONDARY ) : '',
+			'tertiary'  => defined( 'al_30_COLOR_TERTIARY' ) ? strtolower( (string) al_30_COLOR_TERTIARY ) : '',
+		];
+
+		$default = strtolower( (string) $setting->default );
+
+		if ( '' === $default ) {
+			return false;
+		}
+
+		foreach ( $constants as $key => $constant ) {
+			if (
+				isset( $this->colors[ $key ] )
+				&& strtolower( (string) $this->colors[ $key ] ) === $default
+				&& $default !== $constant
+			) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**
@@ -129,6 +154,54 @@ class AL30 extends Theme {
 			'id'       => 'amrlms_al30_global_styles',
 			'title'    => __( 'Global Styles', 'amrlms' ),
 			'controls' => [
+				[
+					'id'       => 'amrlms_al30_palette_primary',
+					'type'     => 'color',
+					'label'    => __( 'Accent Color (Palette)', 'amrlms' ),
+					'settings' => [
+						[
+							'id'                => self::PALETTE_PREFIX . 'primary',
+							'sanitize_callback' => 'sanitize_hex_color',
+							'default'           => $this->colors['primary'],
+						],
+					],
+				],
+				[
+					'id'       => 'amrlms_al30_palette_secondary',
+					'type'     => 'color',
+					'label'    => __( 'Progress Color (Palette)', 'amrlms' ),
+					'settings' => [
+						[
+							'id'                => self::PALETTE_PREFIX . 'secondary',
+							'sanitize_callback' => 'sanitize_hex_color',
+							'default'           => $this->colors['secondary'],
+						],
+					],
+				],
+				[
+					'id'       => 'amrlms_al30_palette_tertiary',
+					'type'     => 'color',
+					'label'    => __( 'Notifications Color (Palette)', 'amrlms' ),
+					'settings' => [
+						[
+							'id'                => self::PALETTE_PREFIX . 'tertiary',
+							'sanitize_callback' => 'sanitize_hex_color',
+							'default'           => $this->colors['tertiary'],
+						],
+					],
+				],
+				[
+					'id'       => 'amrlms_al30_palette_error',
+					'type'     => 'color',
+					'label'    => __( 'Error Color (Palette)', 'amrlms' ),
+					'settings' => [
+						[
+							'id'                => self::PALETTE_PREFIX . 'error',
+							'sanitize_callback' => 'sanitize_hex_color',
+							'default'           => $this->colors['error'],
+						],
+					],
+				],
 				[
 					'id'       => 'amrlms_al30_global_status_complete_background_color',
 					'type'     => 'color',

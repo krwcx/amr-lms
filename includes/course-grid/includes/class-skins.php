@@ -699,8 +699,11 @@ class Skins {
 		$skin = $atts['skin'] ?? 'grid';
 		$card = $atts['card'] ?? 'grid-1';
 
-		$skins[] = $skin;
-		$cards[] = $card;
+		// Only load the default skin/card when a course grid is actually present on this request.
+		if ( ! empty( $skins ) || ! empty( $cards ) || ! empty( $course_grids ) || $is_legacy_v1 ) {
+			$skins[] = $skin;
+			$cards[] = $card;
+		}
 
 		// Load legacy v1 skin assets if needed.
 		if ( $is_legacy_v1 ) {

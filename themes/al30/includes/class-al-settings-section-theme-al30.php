@@ -83,22 +83,6 @@ if ( ( class_exists( 'AmrLms_Theme_Settings_Section' ) ) && ( ! class_exists( 'A
 				$this->setting_option_values['responsive_video_enabled'] = 0;
 			}
 
-			if ( ( ! isset( $this->setting_option_values['color_primary'] ) ) || ( empty( $this->setting_option_values['color_primary'] ) ) ) {
-				$this->setting_option_values['color_primary'] = al_30_COLOR_PRIMARY;
-			}
-
-			if ( ( ! isset( $this->setting_option_values['color_secondary'] ) ) || ( empty( $this->setting_option_values['color_secondary'] ) ) ) {
-				$this->setting_option_values['color_secondary'] = al_30_COLOR_SECONDARY;
-			}
-
-			if ( ( ! isset( $this->setting_option_values['color_tertiary'] ) ) || ( empty( $this->setting_option_values['color_tertiary'] ) ) ) {
-				$this->setting_option_values['color_tertiary'] = al_30_COLOR_TERTIARY;
-			}
-
-			if ( ( ! isset( $this->setting_option_values['color_error'] ) ) || ( empty( $this->setting_option_values['color_error'] ) ) ) {
-				$this->setting_option_values['color_error'] = al_30_COLOR_ERROR;
-			}
-
 			if ( ( ! isset( $this->setting_option_values['focus_mode_content_width'] ) ) || ( empty( $this->setting_option_values['focus_mode_content_width'] ) ) ) {
 				$this->setting_option_values['focus_mode_content_width'] = 'default';
 			}
@@ -116,54 +100,6 @@ if ( ( class_exists( 'AmrLms_Theme_Settings_Section' ) ) && ( ! class_exists( 'A
 		public function load_settings_fields() {
 			$this->setting_option_fields = array(
 
-				'color_primary'               => array(
-					'name'      => 'color_primary',
-					'type'      => 'colorpicker',
-					'label'     => esc_html__( 'Accent Color', 'amrlms' ),
-					'help_text' => esc_html__( 'Main color used throughout the theme (buttons, action items, and highlights).', 'amrlms' ),
-					'value'     => ! empty( $this->setting_option_values['color_primary'] ) ? $this->setting_option_values['color_primary'] : '',
-					'attrs'     => array(
-						'data-default-color' => al_30_COLOR_PRIMARY,
-						'placeholder'        => al_30_COLOR_PRIMARY,
-					),
-					'validate_callback' => 'sanitize_hex_color',
-				),
-				'color_secondary'             => array(
-					'name'      => 'color_secondary',
-					'type'      => 'colorpicker',
-					'label'     => esc_html__( 'Progress Color', 'amrlms' ),
-					'help_text' => esc_html__( 'Color used for all successful progress-related items (completed items, certificates, and progress bars).', 'amrlms' ),
-					'value'     => ! empty( $this->setting_option_values['color_secondary'] ) ? $this->setting_option_values['color_secondary'] : '',
-					'attrs'     => array(
-						'data-default-color' => al_30_COLOR_SECONDARY,
-						'placeholder'        => al_30_COLOR_SECONDARY,
-					),
-					'validate_callback' => 'sanitize_hex_color',
-				),
-				'color_tertiary'              => array(
-					'name'      => 'color_tertiary',
-					'type'      => 'colorpicker',
-					'label'     => esc_html__( 'Notifications, Warnings, etc...', 'amrlms' ),
-					'help_text' => esc_html__( 'This color is used when there are warning, important messages.', 'amrlms' ),
-					'value'     => ! empty( $this->setting_option_values['color_tertiary'] ) ? $this->setting_option_values['color_tertiary'] : '',
-					'attrs'     => array(
-						'data-default-color' => al_30_COLOR_TERTIARY,
-						'placeholder'        => al_30_COLOR_TERTIARY,
-					),
-					'validate_callback' => 'sanitize_hex_color',
-				),
-				'color_error'                 => array(
-					'name'      => 'color_error',
-					'type'      => 'colorpicker',
-					'label'     => esc_html__( 'Error Color', 'amrlms' ),
-					'help_text' => esc_html__( 'Color used for error states such as invalid fields, error messages and destructive actions.', 'amrlms' ),
-					'value'     => ! empty( $this->setting_option_values['color_error'] ) ? $this->setting_option_values['color_error'] : '',
-					'attrs'     => array(
-						'data-default-color' => al_30_COLOR_ERROR,
-						'placeholder'        => al_30_COLOR_ERROR,
-					),
-					'validate_callback' => 'sanitize_hex_color',
-				),
 				'focus_mode_enabled'          => array(
 					'name'                => 'focus_mode_enabled',
 					'type'                => 'checkbox-switch',

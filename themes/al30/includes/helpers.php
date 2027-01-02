@@ -1067,6 +1067,11 @@ add_action( 'wp_enqueue_scripts', 'amrlms_30_template_assets' );
  * @since 3.0.0
  */
 function amrlms_30_template_assets() {
+	// The LMS stylesheets are large; skip them on requests without LMS content.
+	if ( function_exists( 'amrlms_should_load_front_assets' ) && ! amrlms_should_load_front_assets() ) {
+		return;
+	}
+
 	// If this function is being called then we are the active theme.
 	$theme_template_url = AmrLms_Theme_Register::get_active_theme_base_url();
 
@@ -1231,377 +1236,34 @@ function amrlms_30_get_custom_focus_menu_items() {
 	return wp_get_nav_menu_items( $menu_obj->term_id );
 }
 
-add_action( 'wp_enqueue_scripts', 'amrlms_30_custom_colors' );
-
 /**
- * Enqueues the al30 theme custom colors style.
+ * Returns the AL30 theme colour palette.
  *
- * Fires on `wp_enqueue_scripts` hook.
+ * The palette lives in the Customizer (theme mods `amrlms_al30_palette_*`) and is the
+ * single source of truth for every AL30 colour. When a palette value is not set, the
+ * plugin constant is used, which is also what the static theme CSS is compiled with.
  *
- * @since 3.0.0
+ * @since 4.23.0
+ *
+ * @return array{primary: string, secondary: string, tertiary: string, error: string} Palette colours.
  */
-function amrlms_30_custom_colors() {
-	/**
-	 * Grabs the set colors from the settings.
-	 *
-	 * If the set colors are invalid or empty, try to pull the colors from the matching Constants.
-	 *
-	 * If the Constants are empty or invalid, then the key will not exist in the resulting Array.
-	 */
-	$colors = wp_parse_args(
-		array_filter(
-			[
-				'primary'   => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_primary' ) ),
-				'secondary' => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_secondary' ) ),
-				'tertiary'  => sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_tertiary' ) ),
-			]
-		),
-		array_filter(
-			[
-				'primary'   => sanitize_hex_color( constant( 'al_30_COLOR_PRIMARY' ) ),
-				'secondary' => sanitize_hex_color( constant( 'al_30_COLOR_SECONDARY' ) ),
-				'tertiary'  => sanitize_hex_color( constant( 'al_30_COLOR_TERTIARY' ) ),
-			]
-		)
+function amrlms_al30_get_palette() {
+	$defaults = array(
+		'primary'   => defined( 'al_30_COLOR_PRIMARY' ) ? sanitize_hex_color( al_30_COLOR_PRIMARY ) : '',
+		'secondary' => defined( 'al_30_COLOR_SECONDARY' ) ? sanitize_hex_color( al_30_COLOR_SECONDARY ) : '',
+		'tertiary'  => defined( 'al_30_COLOR_TERTIARY' ) ? sanitize_hex_color( al_30_COLOR_TERTIARY ) : '',
+		'error'     => defined( 'al_30_COLOR_ERROR' ) ? sanitize_hex_color( al_30_COLOR_ERROR ) : '',
 	);
 
-	// Protects against an edge case where al_30_COLOR_PRIMARY is empty or invalid.
-	if ( ! empty( $colors['primary'] ) ) {
-		// Attempt to pick a button text color that is accessible based on the chosen background color.
-		$colors['primary_button_text'] = Color::pick_foreground_color( $colors['primary'], '#ffffff', '#000000' );
+	$colors = array();
+
+	foreach ( $defaults as $key => $default ) {
+		$value         = sanitize_hex_color( (string) get_theme_mod( 'amrlms_al30_palette_' . $key, $default ) );
+		$colors[ $key ] = ! empty( $value ) ? $value : $default;
 	}
 
-	/**
-	 * Filters default custom colors used in settings to set accent color, progress color, and notifications settings.
-	 *
-	 * @since 3.0.0
-	 *
-	 * @param array $custom_colors An Associative array of color name and values in hex code.
-	 */
-	$colors = apply_filters(
-		'amrlms_30_custom_colors',
-		$colors
-	);
-
-	/**
-	 * Filters responsive videos setting value. Override the value of responsive video set in settings.
-	 *
-	 * @since 3.0.1
-	 *
-	 * @param string|int $responsive_video_setting Value is yes if enabled and empty string if disabled. Default is set to 0.
-	 */
-	$responsive_video = apply_filters( 'amrlms_30_responsive_video', AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'responsive_video_enabled' ) );
-
-	/**
-	 * Filters focus mode width setting value. Override the focus mode width set in settings.
-	 *
-	 * @since 3.0.5
-	 *
-	 * @param string $focus_width_setting Focus mode width. Default value is default.
-	 */
-	$focus_width = apply_filters( 'amrlms_30_focus_mode_width', AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'focus_mode_content_width' ) );
-
-	ob_start();
-	if ( ( isset( $colors['primary'] ) ) && ( ! empty( $colors['primary'] ) ) && ( al_30_COLOR_PRIMARY != $colors['primary'] ) ) {
-		// Convert HEX to RGB for use with rgba().
-		list( $r, $g, $b ) = sscanf( $colors['primary'], '#%02x%02x%02x' );
-
-		$primary_rgb = "$r, $g, $b";
-		?>
-		.amrlms-wrapper .al-item-list .al-item-list-item.al-is-next,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_questionListItem label:focus-within {
-			border-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		/*
-		.amrlms-wrapper a:not(.al-button):not(#quiz_continue_link):not(.al-focus-menu-link):not(.btn-blue):not(#quiz_continue_link):not(.al-js-register-account):not(#al-focus-mode-course-heading):not(#btn-join):not(.al-item-name):not(.al-table-list-item-preview):not(.al-lesson-item-preview-heading),
-		 */
-
-		.amrlms-wrapper .al-breadcrumbs a,
-		.amrlms-wrapper .al-lesson-item.al-is-current-lesson .al-lesson-item-preview-heading,
-		.amrlms-wrapper .al-lesson-item.al-is-current-lesson .al-lesson-title,
-		.amrlms-wrapper .al-primary-color-hover:hover,
-		.amrlms-wrapper .al-primary-color,
-		.amrlms-wrapper .al-primary-color-hover:hover,
-		.amrlms-wrapper .al-primary-color,
-		.amrlms-wrapper .al-tabs .al-tabs-navigation .al-tab.al-active,
-		.amrlms-wrapper .al-button.al-button-transparent,
-		.amrlms-wrapper .al-button.al-button-reverse,
-		.amrlms-wrapper .al-icon-certificate,
-		.amrlms-wrapper .al-certificate-verification-link,
-		.amrlms-wrapper .al-login-modal .al-login-modal-login .al-modal-heading,
-		#wpProQuiz_user_content a,
-		.amrlms-wrapper .al-item-list .al-item-list-item a.al-item-name:hover,
-		.amrlms-wrapper .al-focus-comments__heading-actions .al-expand-button,
-		.amrlms-wrapper .al-focus-comments__heading a,
-		.amrlms-wrapper .al-focus-comments .comment-respond a,
-		.amrlms-wrapper .al-focus-comment .al-comment-reply a.comment-reply-link:hover,
-		.amrlms-wrapper .al-expand-button.al-button-alternate {
-			color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-focus-comment.bypostauthor>.al-comment-wrapper,
-		.amrlms-wrapper .al-focus-comment.role-group_leader>.al-comment-wrapper,
-		.amrlms-wrapper .al-focus-comment.role-administrator>.al-comment-wrapper {
-			background-color:rgba(<?php echo esc_attr( $primary_rgb ); ?>, 0.03) !important;
-		}
-
-
-		.amrlms-wrapper .al-primary-background,
-		.amrlms-wrapper .al-tabs .al-tabs-navigation .al-tab.al-active:after {
-			background: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-
-
-		.amrlms-wrapper .al-course-navigation .al-lesson-item.al-is-current-lesson .al-status-incomplete,
-		.amrlms-wrapper .al-focus-comment.bypostauthor:not(.ptype-amrlms-assignment) >.al-comment-wrapper>.al-comment-avatar img,
-		.amrlms-wrapper .al-focus-comment.role-group_leader>.al-comment-wrapper>.al-comment-avatar img,
-		.amrlms-wrapper .al-focus-comment.role-administrator>.al-comment-wrapper>.al-comment-avatar img {
-			border-color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-
-
-		.amrlms-wrapper .al-loading::before {
-			border-top:3px solid <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-button:hover:not([disabled]):not(.al-button-transparent):not(.al--ignore-inline-css),
-		#amrlms-tooltips .al-tooltip:after,
-		#amrlms-tooltips .al-tooltip,
-		.al-tooltip:not(.al-tooltip--modern) [role="tooltip"],
-		.amrlms-wrapper .al-primary-background,
-		.amrlms-wrapper .btn-join:not(.al--ignore-inline-css),
-		.amrlms-wrapper #btn-join:not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-button:not([disabled]):not(.al-button-reverse):not(.al-button-transparent):not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-expand-button:not([disabled]),
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button:not([disabled]):not(.wpProQuiz_button_reShowQuestion):not(.wpProQuiz_button_restartQuiz),
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button2:not([disabled]),
-		.amrlms-wrapper .al-focus .al-focus-sidebar .al-course-navigation-heading,
-		.amrlms-wrapper .al-focus-comments .form-submit #submit,
-		.amrlms-wrapper .al-login-modal input[type='submit']:not([disabled]),
-		.amrlms-wrapper .al-login-modal .al-login-modal-register:not([disabled]),
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_certificate a.btn-blue:not([disabled]),
-		.amrlms-wrapper .al-focus .al-focus-header .al-user-menu .al-user-menu-items a:not([disabled]),
-		#wpProQuiz_user_content table.wp-list-table thead th,
-		#wpProQuiz_overlay_close:not([disabled]),
-		.amrlms-wrapper .al-expand-button.al-button-alternate:not([disabled]) .al-icon {
-			background-color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-			color: <?php echo esc_attr( $colors['primary_button_text'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-focus .al-focus-sidebar .al-focus-sidebar-trigger:not([disabled]):not(:hover):not(:focus) .al-icon {
-			background-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-focus .al-focus-sidebar .al-focus-sidebar-trigger:hover .al-icon,
-		.amrlms-wrapper .al-focus .al-focus-sidebar .al-focus-sidebar-trigger:focus .al-icon {
-			border-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-			color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-button:focus:not(.al-button-transparent):not(.al--ignore-inline-css),
-		.amrlms-wrapper .btn-join:focus:not(.al--ignore-inline-css),
-		.amrlms-wrapper #btn-join:focus:not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-expand-button:focus,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button:not(.wpProQuiz_button_reShowQuestion):focus:not(.wpProQuiz_button_restartQuiz),
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button2:focus,
-		.amrlms-wrapper .al-focus-comments .form-submit #submit,
-		.amrlms-wrapper .al-login-modal input[type='submit']:focus,
-		.amrlms-wrapper .al-login-modal .al-login-modal-register:focus,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_certificate a.btn-blue:focus {
-			opacity: 0.75; /* Replicates the hover/focus states pre-4.21.3. */
-			outline-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-button:hover:not(.al-button-transparent):not(.al--ignore-inline-css),
-		.amrlms-wrapper .btn-join:hover:not(.al--ignore-inline-css),
-		.amrlms-wrapper #btn-join:hover:not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-expand-button:hover,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button:not(.wpProQuiz_button_reShowQuestion):hover:not(.wpProQuiz_button_restartQuiz),
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button2:hover,
-		.amrlms-wrapper .al-focus-comments .form-submit #submit,
-		.amrlms-wrapper .al-login-modal input[type='submit']:hover,
-		.amrlms-wrapper .al-login-modal .al-login-modal-register:hover,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_certificate a.btn-blue:hover {
-			background-color: <?php echo esc_attr( $colors['primary'] ); ?>; /* Replicates the hover/focus states pre-4.21.3. */
-			opacity: 0.85; /* Replicates the hover/focus states pre-4.21.3. */
-		}
-
-		.amrlms-wrapper .al-item-list .al-item-search .al-closer:focus {
-			border-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-focus .al-focus-header .al-user-menu .al-user-menu-items:before {
-			border-bottom-color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-button.al-button-transparent:hover {
-			background: transparent !important;
-		}
-
-		.amrlms-wrapper .al-button.al-button-transparent:focus {
-			outline-color: <?php echo esc_attr( $colors['primary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-focus .al-focus-header .amrlms-mark-complete .amrlms_mark_complete_button:not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-focus .al-focus-header #amrlms-mark-complete #amrlms_mark_complete_button,
-		.amrlms-wrapper .al-button.al-button-transparent,
-		.amrlms-wrapper .al-button.al-button-alternate,
-		.amrlms-wrapper .al-expand-button.al-button-alternate {
-			background-color:transparent !important;
-		}
-
-		.amrlms-wrapper .al-focus-header .al-user-menu .al-user-menu-items a,
-		.amrlms-wrapper .al-button.al-button-reverse:hover,
-		.amrlms-wrapper .al-alert-success .al-alert-icon.al-icon-certificate,
-		.amrlms-wrapper .al-alert-warning .al-button,
-		.amrlms-wrapper .al-primary-background.al-status {
-			color:white !important;
-		}
-
-		.amrlms-wrapper .al-status.al-status-unlocked {
-			background-color: <?php echo esc_attr( amrlms_hex2rgb( $colors['primary'], '0.2' ) ); ?> !important;
-			color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_addToplist {
-			background-color: <?php echo esc_attr( amrlms_hex2rgb( $colors['primary'], '0.1' ) ); ?> !important;
-			border: 1px solid <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_toplistTable th {
-			background: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_toplistTrOdd {
-			background-color: <?php echo esc_attr( amrlms_hex2rgb( $colors['primary'], '0.1' ) ); ?> !important;
-		}
-
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_time_limit .wpProQuiz_progress {
-			background-color: <?php echo esc_attr( $colors['primary'] ); ?> !important;
-		}
-		<?php
-	}
-
-	if ( ( isset( $colors['secondary'] ) ) && ( ! empty( $colors['secondary'] ) ) && ( al_30_COLOR_SECONDARY != $colors['secondary'] ) ) {
-		?>
-
-		.amrlms-wrapper #quiz_continue_link,
-		.amrlms-wrapper .al-secondary-background,
-		.amrlms-wrapper .amrlms_mark_complete_button:not(.al--ignore-inline-css),
-		.amrlms-wrapper #amrlms_mark_complete_button,
-		.amrlms-wrapper .al-status-complete,
-		.amrlms-wrapper .al-alert-success .al-button,
-		.amrlms-wrapper .al-alert-success .al-alert-icon {
-			background-color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper #quiz_continue_link:focus,
-		.amrlms-wrapper .amrlms_mark_complete_button:focus:not(.al--ignore-inline-css),
-		.amrlms-wrapper #amrlms_mark_complete_button:focus,
-		.amrlms-wrapper .al-alert-success .al-button:focus {
-			outline-color: <?php echo esc_attr( $colors['secondary'] ); ?>;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content a#quiz_continue_link {
-			background-color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content a#quiz_continue_link:focus {
-			outline-color: <?php echo esc_attr( $colors['secondary'] ); ?>;
-		}
-
-		.amrlms-wrapper .course_progress .sending_progress_bar {
-			background: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button_reShowQuestion:hover, .amrlms-wrapper .wpProQuiz_content .wpProQuiz_button_restartQuiz:hover {
-			background-color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-			opacity: 0.75;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button_reShowQuestion:focus,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_button_restartQuiz:focus {
-			outline-color: <?php echo esc_attr( $colors['secondary'] ); ?>;
-		}
-
-		.amrlms-wrapper .al-secondary-color-hover:hover,
-		.amrlms-wrapper .al-secondary-color,
-		.amrlms-wrapper .al-focus .al-focus-header .amrlms-mark-complete .amrlms_mark_complete_button:not(.al--ignore-inline-css),
-		.amrlms-wrapper .al-focus .al-focus-header #amrlms-mark-complete #amrlms_mark_complete_button,
-		.amrlms-wrapper .al-focus .al-focus-header .amrlms-mark-complete:after {
-			color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-secondary-in-progress-icon {
-			border-left-color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-			border-top-color: <?php echo esc_attr( $colors['secondary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-alert-success {
-			border-color: <?php echo esc_attr( $colors['secondary'] ); ?>;
-			background-color: transparent !important;
-			color: <?php echo esc_attr( $colors['secondary'] ); ?>;
-		}
-
-		<?php
-	}
-
-	if ( ( isset( $colors['tertiary'] ) ) && ( ! empty( $colors['tertiary'] ) ) && ( al_30_COLOR_TERTIARY != $colors['tertiary'] ) ) {
-		?>
-
-		.amrlms-wrapper .al-alert-warning {
-			background-color:transparent;
-		}
-
-		.amrlms-wrapper .al-status-waiting,
-		.amrlms-wrapper .al-alert-warning .al-alert-icon {
-			background-color: <?php echo esc_attr( $colors['tertiary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-tertiary-color-hover:hover,
-		.amrlms-wrapper .al-tertiary-color,
-		.amrlms-wrapper .al-alert-warning {
-			color: <?php echo esc_attr( $colors['tertiary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-tertiary-background {
-			background-color: <?php echo esc_attr( $colors['tertiary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-alert-warning {
-			border-color: <?php echo esc_attr( $colors['tertiary'] ); ?> !important;
-		}
-
-		.amrlms-wrapper .al-tertiary-background,
-		.amrlms-wrapper .al-alert-warning .al-alert-icon {
-			color:white !important;
-		}
-
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_reviewQuestion li.wpProQuiz_reviewQuestionReview,
-		.amrlms-wrapper .wpProQuiz_content .wpProQuiz_box li.wpProQuiz_reviewQuestionReview {
-			background-color: <?php echo esc_attr( $colors['tertiary'] ); ?> !important;
-		}
-
-		<?php
-	}
-
-	if ( isset( $focus_width ) && ! empty( $focus_width ) && 'default' !== $focus_width ) {
-		?>
-		.amrlms-wrapper .al-focus .al-focus-main .al-focus-content {
-			max-width: <?php echo esc_attr( $focus_width ); ?>;
-		}
-		<?php
-	}
-
-	$custom_css = ob_get_clean();
-
-	if ( ! empty( $custom_css ) ) {
-		wp_add_inline_style( 'amrlms-front', $custom_css );
-	}
+	/** This filter is documented in themes/al30/includes/helpers.php */
+	return apply_filters( 'amrlms_30_custom_colors', $colors );
 }
 
 /**
@@ -1633,7 +1295,7 @@ function amrlms_al30_mix_hex( $hex, $mix, $weight ) {
 
 /**
  * Outputs `:root` overrides so the AL30 Modern design tokens inherit the
- * colors configured in Amr LMS Settings (Accent / Progress / Notifications / Error).
+ * palette configured in the Customizer.
  *
  * The Modern UI (course, lesson, topic and group views) uses the CSS custom
  * properties from `modern.css` (`--al-color-primitives-*`). That stylesheet is
@@ -1649,23 +1311,11 @@ function amrlms_al30_modern_color_tokens() {
 		return;
 	}
 
-	$primary   = sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_primary' ) );
-	$secondary = sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_secondary' ) );
-	$tertiary  = sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_tertiary' ) );
-	$error     = sanitize_hex_color( AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'color_error' ) );
-
-	if ( empty( $primary ) && defined( 'al_30_COLOR_PRIMARY' ) ) {
-		$primary = sanitize_hex_color( al_30_COLOR_PRIMARY );
-	}
-	if ( empty( $secondary ) && defined( 'al_30_COLOR_SECONDARY' ) ) {
-		$secondary = sanitize_hex_color( al_30_COLOR_SECONDARY );
-	}
-	if ( empty( $tertiary ) && defined( 'al_30_COLOR_TERTIARY' ) ) {
-		$tertiary = sanitize_hex_color( al_30_COLOR_TERTIARY );
-	}
-	if ( empty( $error ) && defined( 'al_30_COLOR_ERROR' ) ) {
-		$error = sanitize_hex_color( al_30_COLOR_ERROR );
-	}
+	$palette   = amrlms_al30_get_palette();
+	$primary   = $palette['primary'];
+	$secondary = $palette['secondary'];
+	$tertiary  = $palette['tertiary'];
+	$error     = $palette['error'];
 
 	$tokens = array();
 

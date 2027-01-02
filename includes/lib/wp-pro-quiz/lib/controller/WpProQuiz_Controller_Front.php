@@ -40,15 +40,27 @@ class WpProQuiz_Controller_Front {
 
 		wp_enqueue_script( 'jquery' );
 
+		if ( $this->_settings->isJsLoadInHead() ) {
+			$this->loadJsScripts( false, true, true );
+		}
+	}
+
+	/**
+	 * Enqueues the quiz front stylesheet. Called when a quiz is actually rendered
+	 * so pages without quizzes do not download the quiz styles.
+	 *
+	 * @since 4.23.0
+	 *
+	 * @return void
+	 */
+	private function enqueue_front_style() {
+		global $amrlms_assets_loaded;
+
 		$filepath = amrlms_LMS::get_template( 'amrlms_quiz_front.css', null, null, true );
 		if ( ! empty( $filepath ) ) {
 			wp_enqueue_style( 'amrlms_quiz_front_css', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
 			wp_style_add_data( 'amrlms_quiz_front_css', 'rtl', 'replace' );
 			$amrlms_assets_loaded['styles']['amrlms_quiz_front_css'] = __FUNCTION__;
-		}
-
-		if ( $this->_settings->isJsLoadInHead() ) {
-			$this->loadJsScripts( false, true, true );
 		}
 	}
 
@@ -152,6 +164,8 @@ class WpProQuiz_Controller_Front {
 	public function shortcode( $attr = array(), $content = '' ) {
 		global $amrlms_shortcode_used, $amrlms_shortcode_atts;
 		$amrlms_shortcode_used = true;
+
+		$this->enqueue_front_style();
 
 		if ( ( isset( $attr[0] ) ) && ( ! empty( $attr[0] ) ) ) {
 			if ( ! isset( $attr['quiz_pro_id'] ) ) {
@@ -280,6 +294,8 @@ class WpProQuiz_Controller_Front {
 	public function shortcodeToplist( $attr ) {
 		global $amrlms_shortcode_used;
 		$amrlms_shortcode_used = true;
+
+		$this->enqueue_front_style();
 
 		$id      = $attr[0];
 		$content = '';
