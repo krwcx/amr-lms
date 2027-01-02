@@ -1101,6 +1101,46 @@ function amrlms_30_template_assets() {
 
 	wp_enqueue_style( 'amrlms-front' );
 	wp_style_add_data( 'amrlms-front', 'rtl', 'replace' );
+
+	// Quiz specific styles, only needed when a quiz is rendered.
+	wp_register_style(
+		'amrlms-front-quiz',
+		$theme_template_url . '/assets/css/amrlms-quiz' . amrlms_min_asset() . '.css',
+		[ 'amrlms-front' ],
+		AMRLMS_SCRIPT_VERSION_TOKEN
+	);
+	wp_style_add_data( 'amrlms-front-quiz', 'rtl', 'replace' );
+
+	if ( is_singular( amrlms_get_post_type_slug( 'quiz' ) ) ) {
+		wp_enqueue_style( 'amrlms-front-quiz' );
+	}
+
+	// Focus mode styles, only needed when focus mode is enabled.
+	wp_register_style(
+		'amrlms-front-focus',
+		$theme_template_url . '/assets/css/amrlms-focus' . amrlms_min_asset() . '.css',
+		[ 'amrlms-front' ],
+		AMRLMS_SCRIPT_VERSION_TOKEN
+	);
+	wp_style_add_data( 'amrlms-front-focus', 'rtl', 'replace' );
+
+	$focus_mode_enabled = AmrLms_Settings_Section::get_section_setting( 'AmrLms_Settings_Theme_AL30', 'focus_mode_enabled' );
+
+	if ( 'yes' === $focus_mode_enabled ) {
+		$focus_post_types = array_filter(
+			array(
+				amrlms_get_post_type_slug( 'lesson' ),
+				amrlms_get_post_type_slug( 'topic' ),
+				amrlms_get_post_type_slug( 'quiz' ),
+				'amrlms-assignment',
+			)
+		);
+
+		if ( ! empty( $focus_post_types ) && is_singular( $focus_post_types ) ) {
+			wp_enqueue_style( 'amrlms-front-focus' );
+		}
+	}
+
 	wp_enqueue_script( 'amrlms-front' );
 
 	if ( get_post_type() === amrlms_get_post_type_slug( 'exam' ) ) {

@@ -56,6 +56,10 @@ class WpProQuiz_Controller_Front {
 	private function enqueue_front_style() {
 		global $amrlms_assets_loaded;
 
+		if ( wp_style_is( 'amrlms-front-quiz', 'registered' ) ) {
+			wp_enqueue_style( 'amrlms-front-quiz' );
+		}
+
 		$filepath = amrlms_LMS::get_template( 'amrlms_quiz_front.css', null, null, true );
 		if ( ! empty( $filepath ) ) {
 			wp_enqueue_style( 'amrlms_quiz_front_css', amrlms_template_url_from_path( $filepath ), array(), AMRLMS_SCRIPT_VERSION_TOKEN );
