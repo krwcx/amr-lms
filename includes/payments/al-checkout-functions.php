@@ -670,19 +670,7 @@ if ( ! function_exists( 'amrlms_purchase_history_shortcode' ) ) {
 						</h2>
 
 						<p class="al-order-receipt__status">
-							<?php
-							switch ( $status ) {
-								case 'completed':
-									esc_html_e( 'Paid', 'amrlms' );
-									break;
-								case 'cancelled':
-									esc_html_e( 'Cancelled', 'amrlms' );
-									break;
-								default:
-									esc_html_e( 'Pending payment', 'amrlms' );
-									break;
-							}
-							?>
+							<?php echo esc_html( amrlms_get_order_status_label( $status ) ); ?>
 						</p>
 
 						<table class="al-order-receipt__items">
@@ -769,7 +757,7 @@ if ( ! function_exists( 'amrlms_purchase_history_shortcode' ) ) {
 						</a>
 					</td>
 					<td><?php echo esc_html( (string) get_the_date( '', $order_id ) ); ?></td>
-					<td><?php echo esc_html( amrlms_get_order_status( $order_id ) ); ?></td>
+					<td><?php echo esc_html( amrlms_get_order_status_label( amrlms_get_order_status( $order_id ) ) ); ?></td>
 					<td><?php echo wp_kses_post( amrlms_get_price_formatted( amrlms_get_order_total( $order_id ) ) ); ?></td>
 				</tr>
 			<?php endforeach; ?>

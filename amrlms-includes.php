@@ -243,7 +243,11 @@ require_once dirname( __FILE__ ) . '/includes/payments/al-transaction-functions.
 require_once dirname( __FILE__ ) . '/includes/payments/class-amrlms-cart.php';
 require_once dirname( __FILE__ ) . '/includes/payments/class-amrlms-payment-gateway.php';
 require_once dirname( __FILE__ ) . '/includes/payments/al-order-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-order-emails-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-migration-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/admin/class-amrlms-orders-admin.php';
 require_once dirname( __FILE__ ) . '/includes/payments/al-checkout-functions.php';
+require_once dirname( __FILE__ ) . '/includes/payments/al-account-functions.php';
 require_once dirname( __FILE__ ) . '/includes/payments/al-auth-functions.php';
 require_once dirname( __FILE__ ) . '/includes/payments/gateways/class-amrlms-gateway-manual.php';
 

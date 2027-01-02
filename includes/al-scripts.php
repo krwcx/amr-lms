@@ -329,6 +329,7 @@ function amrlms_get_front_asset_shortcodes() {
 		'al_registration',
 		'amrlms_registration',
 		'al_checkout',
+		'al_account',
 		'al_purchase_history',
 		'LDAdvQuiz',
 		'LDAdvQuiz_toplist',

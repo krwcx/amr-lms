@@ -62,6 +62,28 @@ if ( ! function_exists( 'amrlms_set_order_status' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_get_order_status_label' ) ) {
+	/**
+	 * Returns the translated label of an order status.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param string $status Order status: `pending`, `completed` or `cancelled`.
+	 *
+	 * @return string
+	 */
+	function amrlms_get_order_status_label( string $status ): string {
+		switch ( $status ) {
+			case 'completed':
+				return esc_html__( 'Paid', 'amrlms' );
+			case 'cancelled':
+				return esc_html__( 'Cancelled', 'amrlms' );
+			default:
+				return esc_html__( 'Pending payment', 'amrlms' );
+		}
+	}
+}
+
 if ( ! function_exists( 'amrlms_is_order_completed' ) ) {
 	/**
 	 * Whether an order is paid/completed.

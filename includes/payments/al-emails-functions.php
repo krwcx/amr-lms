@@ -250,6 +250,22 @@ add_action(
 			return;
 		}
 
+		/**
+		 * Filters whether transaction emails (invoice, purchase success) are sent
+		 * when a transaction is created.
+		 *
+		 * Used by the WooCommerce order migration to import orders without
+		 * emailing customers about historical purchases.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param bool        $send        True to send the emails.
+		 * @param Transaction $transaction Transaction model.
+		 */
+		if ( ! apply_filters( 'amrlms_transaction_created_send_emails', true, $transaction ) ) {
+			return;
+		}
+
 		$invoice = Invoice::create_from_transaction( $transaction );
 
 		$invoice->send_email();
@@ -263,6 +279,11 @@ add_action(
 		$transaction = Transaction::find( $transaction_id );
 
 		if ( ! $transaction ) {
+			return;
+		}
+
+		/** This filter is documented in includes/payments/al-emails-functions.php */
+		if ( ! apply_filters( 'amrlms_transaction_created_send_emails', true, $transaction ) ) {
 			return;
 		}
 

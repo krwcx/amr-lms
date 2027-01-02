@@ -66,6 +66,8 @@ require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emai
 require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emails-course-purchase-success.php';
 require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emails-group-purchase-success.php';
 require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emails-purchase-invoice.php';
+require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emails-order-confirmation.php';
+require_once __DIR__ . '/settings-sections-emails/class-al-settings-section-emails-new-order.php';
 
 // Payments tab.
 
