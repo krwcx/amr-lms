@@ -67,9 +67,10 @@ if ( ! function_exists( 'amrlms_get_account_views' ) ) {
 		return (array) apply_filters(
 			'amrlms_account_views',
 			array(
-				''        => esc_html__( 'My Account', 'amrlms' ),
-				'orders'  => esc_html__( 'Orders', 'amrlms' ),
-				'profile' => esc_html__( 'Edit Profile', 'amrlms' ),
+				'dashboard' => esc_html__( 'Dashboard', 'amrlms' ),
+				'orders'    => esc_html__( 'Orders', 'amrlms' ),
+				'profile'   => esc_html__( 'Profile details', 'amrlms' ),
+				'tests'     => esc_html__( 'Personality tests', 'amrlms' ),
 			)
 		);
 	}
@@ -369,21 +370,57 @@ if ( ! function_exists( 'amrlms_account_profile_form' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_get_account_view_url' ) ) {
+	/**
+	 * Returns the URL of an account view.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param string $view View slug.
+	 *
+	 * @return string
+	 */
+	function amrlms_get_account_view_url( string $view ): string {
+		switch ( $view ) {
+			case 'orders':
+				return amrlms_get_account_endpoint_url( 'orders' );
+			case 'profile':
+				return amrlms_get_account_endpoint_url( 'edit_account' );
+			case 'dashboard':
+				return amrlms_get_account_url();
+			default:
+				return add_query_arg( 'amrlms-view', $view, amrlms_get_account_url() );
+		}
+	}
+}
+
 if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 	/**
-	 * Renders the `[al_account]` shortcode.
+	 * Renders the `[al-account]` / `[al_account]` shortcode.
 	 *
 	 * @since 5.5.0
 	 *
 	 * @return string
 	 */
 	function amrlms_account_shortcode(): string {
+		$view = amrlms_get_account_view();
+
 		if ( ! is_user_logged_in() ) {
 			ob_start();
 			?>
 			<div class="al-account al-account--guest">
-				<h2 class="al-account__heading"><?php esc_html_e( 'Log in to your account', 'amrlms' ); ?></h2>
-				<?php echo amrlms_login_form( array( 'redirect_to' => amrlms_get_account_url() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+				<?php if ( 'loggedout' === $view ) : ?>
+					<div class="al-account__notice al-account__notice--success"><?php esc_html_e( 'You have been logged out.', 'amrlms' ); ?></div>
+				<?php endif; ?>
+
+				<?php if ( 'lostpassword' === $view ) : ?>
+					<?php echo amrlms_account_lost_password_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+				<?php elseif ( function_exists( 'amrlms_login_register_form' ) ) : ?>
+					<?php echo amrlms_login_register_form( array( 'redirect_to' => amrlms_get_account_url() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+				<?php else : ?>
+					<h2 class="al-account__heading"><?php esc_html_e( 'Log in to your account', 'amrlms' ); ?></h2>
+					<?php echo amrlms_login_form( array( 'redirect_to' => amrlms_get_account_url() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+				<?php endif; ?>
 			</div>
 			<?php
 
@@ -392,11 +429,12 @@ if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 
 		$user  = wp_get_current_user();
 		$views = amrlms_get_account_views();
-		$view  = isset( $_GET['amrlms-view'] ) ? sanitize_key( wp_unslash( $_GET['amrlms-view'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
 		if ( ! array_key_exists( $view, $views ) ) {
-			$view = '';
+			$view = 'dashboard';
 		}
+
+		$logout_url = amrlms_get_account_endpoint_url( 'customer_logout' );
 
 		ob_start();
 		?>
@@ -405,14 +443,14 @@ if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 				<ul>
 					<?php foreach ( $views as $slug => $label ) : ?>
 						<li class="<?php echo $slug === $view ? 'is-active' : ''; ?>">
-							<a href="<?php echo esc_url( amrlms_get_account_url( (string) $slug ) ); ?>">
+							<a href="<?php echo esc_url( amrlms_get_account_view_url( (string) $slug ) ); ?>" data-view="<?php echo esc_attr( (string) $slug ); ?>">
 								<?php echo esc_html( (string) $label ); ?>
 							</a>
 						</li>
 					<?php endforeach; ?>
 					<li class="al-account__logout">
-						<a href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">
-							<?php esc_html_e( 'Log out', 'amrlms' ); ?>
+						<a href="<?php echo esc_url( $logout_url ); ?>">
+							<?php esc_html_e( 'Logout', 'amrlms' ); ?>
 						</a>
 					</li>
 				</ul>
@@ -420,7 +458,15 @@ if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 
 			<div class="al-account__content">
 				<?php if ( 'orders' === $view ) : ?>
-					<?php echo do_shortcode( '[al_purchase_history]' ); ?>
+					<?php
+					$order_id = amrlms_get_account_view_order_id();
+
+					if ( $order_id > 0 ) {
+						echo do_shortcode( '[al_purchase_history order="' . (int) $order_id . '"]' );
+					} else {
+						echo do_shortcode( '[al_purchase_history]' );
+					}
+					?>
 				<?php elseif ( 'profile' === $view ) : ?>
 					<?php
 					$status = isset( $_GET['amrlms-profile'] ) ? sanitize_key( wp_unslash( $_GET['amrlms-profile'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -441,31 +487,10 @@ if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 
 					echo amrlms_account_profile_form(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer.
 					?>
+				<?php elseif ( 'tests' === $view ) : ?>
+					<?php echo amrlms_account_tests_tab( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the renderer. ?>
 				<?php else : ?>
-					<p class="al-account__welcome">
-						<?php
-						printf(
-							/* translators: %s: customer display name. */
-							esc_html__( 'Hello %s, welcome to your account.', 'amrlms' ),
-							esc_html( $user->display_name )
-						);
-						?>
-					</p>
-
-					<p class="al-account__summary">
-						<?php
-						printf(
-							/* translators: %s: account orders link. */
-							esc_html__( 'View your recent orders in the %s page.', 'amrlms' ),
-							'<a href="' . esc_url( amrlms_get_account_url( 'orders' ) ) . '">' . esc_html__( 'Orders', 'amrlms' ) . '</a>'
-						);
-						?>
-					</p>
-
-					<p class="al-account__actions">
-						<a class="al-button" href="<?php echo esc_url( amrlms_get_account_url( 'orders' ) ); ?>"><?php esc_html_e( 'View orders', 'amrlms' ); ?></a>
-						<a class="al-button" href="<?php echo esc_url( amrlms_get_account_url( 'profile' ) ); ?>"><?php esc_html_e( 'Edit profile', 'amrlms' ); ?></a>
-					</p>
+					<?php echo amrlms_account_dashboard_tab( $user ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the renderer. ?>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -474,4 +499,5 @@ if ( ! function_exists( 'amrlms_account_shortcode' ) ) {
 		return (string) ob_get_clean();
 	}
 }
+add_shortcode( 'al-account', 'amrlms_account_shortcode' );
 add_shortcode( 'al_account', 'amrlms_account_shortcode' );

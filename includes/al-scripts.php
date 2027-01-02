@@ -109,6 +109,19 @@ function amrlms_load_resources() {
 			AMRLMS_SCRIPT_VERSION_TOKEN
 		);
 		$amrlms_assets_loaded['styles']['amrlms-commerce'] = __FUNCTION__;
+
+		/*
+		 * Not tracked in `$amrlms_assets_loaded` on purpose: `amrlms_unload_resources()`
+		 * dequeues every tracked script on pages that do not contain a legacy LMS
+		 * shortcode, which would strip this one on the store pages.
+		 */
+		wp_enqueue_script(
+			'amrlms-login-register',
+			AMRLMS_LMS_PLUGIN_URL . 'assets/js/amrlms-login-register.js',
+			array(),
+			AMRLMS_SCRIPT_VERSION_TOKEN,
+			true
+		);
 	}
 
 	$filepath = AMRLMS_LMS_PLUGIN_URL . 'assets/js/amrlms-payments' . amrlms_min_asset() . '.js';
@@ -350,9 +363,14 @@ function amrlms_get_front_asset_shortcodes() {
 		'amrlms_login',
 		'al_registration',
 		'amrlms_registration',
+		'al-login-register',
+		'al_login_register',
 		'al_checkout',
+		'al-checkout',
 		'al_account',
+		'al-account',
 		'al_purchase_history',
+		'al-purchase-history',
 		'LDAdvQuiz',
 		'LDAdvQuiz_toplist',
 	);

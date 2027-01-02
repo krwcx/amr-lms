@@ -44,25 +44,13 @@ if ( ! function_exists( 'amrlms_get_commerce_page_definitions' ) ) {
 		return (array) apply_filters(
 			'amrlms_commerce_page_definitions',
 			array(
-				'checkout'         => array(
+				'checkout' => array(
 					'label'     => __( 'Checkout', 'amrlms' ),
-					'shortcode' => '[al_checkout]',
+					'shortcode' => '[al-checkout]',
 				),
-				'account'          => array(
+				'account'  => array(
 					'label'     => __( 'My Account', 'amrlms' ),
-					'shortcode' => '[al_account]',
-				),
-				'login'            => array(
-					'label'     => __( 'Login', 'amrlms' ),
-					'shortcode' => '[al_login]',
-				),
-				'register'         => array(
-					'label'     => __( 'Registration', 'amrlms' ),
-					'shortcode' => '[al_registration]',
-				),
-				'purchase_history' => array(
-					'label'     => __( 'Orders', 'amrlms' ),
-					'shortcode' => '[al_purchase_history]',
+					'shortcode' => '[al-account]',
 				),
 			)
 		);
@@ -203,7 +191,7 @@ if ( ! function_exists( 'amrlms_get_registration_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_registration_page_id(): int {
-		return amrlms_get_commerce_page_id( 'register' );
+		return amrlms_get_commerce_page_id( 'account' );
 	}
 }
 
@@ -216,7 +204,7 @@ if ( ! function_exists( 'amrlms_get_purchase_history_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_purchase_history_page_id(): int {
-		return amrlms_get_commerce_page_id( 'purchase_history' );
+		return amrlms_get_commerce_page_id( 'account' );
 	}
 }
 
@@ -229,7 +217,7 @@ if ( ! function_exists( 'amrlms_get_login_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_login_page_id(): int {
-		return amrlms_get_commerce_page_id( 'login' );
+		return amrlms_get_commerce_page_id( 'account' );
 	}
 }
 
@@ -352,6 +340,10 @@ if ( ! function_exists( 'amrlms_get_order_url' ) ) {
 	 * @return string
 	 */
 	function amrlms_get_order_url( int $order_id ): string {
+		if ( function_exists( 'amrlms_get_account_endpoint_url' ) ) {
+			return add_query_arg( 'key', amrlms_get_order_key( $order_id ), amrlms_get_account_endpoint_url( 'view_order', $order_id ) );
+		}
+
 		$page_id = amrlms_get_purchase_history_page_id();
 		$url     = $page_id > 0 ? (string) get_permalink( $page_id ) : home_url( '/' );
 
@@ -511,7 +503,32 @@ if ( ! function_exists( 'amrlms_handle_cart_actions' ) ) {
 				amrlms_checkout_add_notice( $result->get_error_message() );
 			}
 
-			wp_safe_redirect( amrlms_get_cart_url() );
+			$redirect_to = amrlms_get_cart_url();
+
+			if ( function_exists( 'amrlms_checkout_setting' )
+				&& function_exists( 'amrlms_commerce_switch_on' )
+				&& ! amrlms_commerce_switch_on( amrlms_checkout_setting( 'redirect_to_cart', 'on' ) )
+			) {
+				$referer = wp_get_referer();
+
+				if ( $referer ) {
+					$redirect_to = $referer;
+				} elseif ( $post_id > 0 ) {
+					$redirect_to = (string) get_permalink( $post_id );
+				}
+			}
+
+			/**
+			 * Filters the URL the customer is redirected to after adding a product to the cart.
+			 *
+			 * @since 5.5.0
+			 *
+			 * @param string $redirect_to Redirect URL.
+			 * @param int    $post_id     Added product ID.
+			 */
+			$redirect_to = (string) apply_filters( 'amrlms_add_to_cart_redirect', $redirect_to, $post_id );
+
+			wp_safe_redirect( $redirect_to );
 			exit;
 		}
 
@@ -718,19 +735,40 @@ if ( ! function_exists( 'amrlms_checkout_shortcode' ) ) {
 			</table>
 
 			<?php if ( ! is_user_logged_in() ) : ?>
+				<?php
+				$enable_login_reminder = ! function_exists( 'amrlms_checkout_setting' ) || amrlms_commerce_switch_on( amrlms_checkout_setting( 'enable_login_reminder', 'on' ) );
+				$enable_signup         = ! function_exists( 'amrlms_checkout_setting' ) || amrlms_commerce_switch_on( amrlms_checkout_setting( 'enable_signup', 'on' ) );
+				?>
 				<div class="al-checkout__auth">
-					<p>
-						<?php
-						printf(
-							/* translators: %s: login link. */
-							esc_html__( 'Have an account? %s', 'amrlms' ),
-							'<a href="' . esc_url( amrlms_get_login_url( $cart_url ) ) . '">' . esc_html__( 'Log in', 'amrlms' ) . '</a>'
-						);
-						?>
-					</p>
+					<?php if ( $enable_login_reminder ) : ?>
+						<p>
+							<?php
+							printf(
+								/* translators: %s: login link. */
+								esc_html__( 'Have an account? %s', 'amrlms' ),
+								'<a href="' . esc_url( amrlms_get_login_url( $cart_url ) ) . '">' . esc_html__( 'Log in', 'amrlms' ) . '</a>'
+							);
+							?>
+						</p>
+					<?php endif; ?>
 
-					<h2 class="al-checkout__heading"><?php esc_html_e( 'Create your account', 'amrlms' ); ?></h2>
-					<?php echo do_shortcode( '[al_registration redirect_to="' . esc_url( $cart_url ) . '"]' ); ?>
+					<?php if ( $enable_signup ) : ?>
+						<h2 class="al-checkout__heading"><?php esc_html_e( 'Create your account', 'amrlms' ); ?></h2>
+						<?php
+						if ( $enable_login_reminder ) {
+							echo do_shortcode( '[al_registration redirect_to="' . esc_url( $cart_url ) . '"]' );
+						} else {
+							echo amrlms_registration_form( array( 'redirect_to' => $cart_url ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer.
+						}
+						?>
+					<?php elseif ( ! $enable_login_reminder ) : ?>
+						<p><?php esc_html_e( 'Please log in to complete your purchase.', 'amrlms' ); ?></p>
+						<p>
+							<a class="al-button" href="<?php echo esc_url( amrlms_get_login_url( $cart_url ) ); ?>">
+								<?php esc_html_e( 'Log in', 'amrlms' ); ?>
+							</a>
+						</p>
+					<?php endif; ?>
 				</div>
 			<?php else : ?>
 				<?php $gateways = amrlms_get_active_payment_gateways(); ?>
@@ -767,6 +805,7 @@ if ( ! function_exists( 'amrlms_checkout_shortcode' ) ) {
 	}
 }
 add_shortcode( 'al_checkout', 'amrlms_checkout_shortcode' );
+add_shortcode( 'al-checkout', 'amrlms_checkout_shortcode' );
 
 /* -------------------------------------------------------------------------
  * Purchase history shortcode
@@ -780,15 +819,34 @@ if ( ! function_exists( 'amrlms_purchase_history_shortcode' ) ) {
 	 *
 	 * @return string
 	 */
-	function amrlms_purchase_history_shortcode(): string {
+	function amrlms_purchase_history_shortcode( $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'order' => 0,
+			),
+			(array) $atts,
+			'al_purchase_history'
+		);
+
+		$requested_order_id = absint( $atts['order'] );
+
+		if ( 0 === $requested_order_id && function_exists( 'amrlms_get_account_view_order_id' ) ) {
+			$requested_order_id = amrlms_get_account_view_order_id();
+		}
+
+		if ( 0 === $requested_order_id && isset( $_GET['order'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$requested_order_id = absint( wp_unslash( $_GET['order'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
 		ob_start();
 
 		// Single order receipt.
-		if ( isset( $_GET['order'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$order_id = absint( wp_unslash( $_GET['order'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( $requested_order_id > 0 ) {
+			$order_id = $requested_order_id;
 			$key      = isset( $_GET['key'] ) ? sanitize_text_field( wp_unslash( $_GET['key'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$is_owner = is_user_logged_in() && (int) get_post_field( 'post_author', $order_id ) === get_current_user_id();
 
-			if ( $order_id > 0 && hash_equals( amrlms_get_order_key( $order_id ), $key ) ) {
+			if ( $order_id > 0 && ( hash_equals( amrlms_get_order_key( $order_id ), $key ) || $is_owner ) ) {
 				$transaction = Transaction::find( $order_id );
 
 				if ( $transaction instanceof Transaction ) {
@@ -904,3 +962,4 @@ if ( ! function_exists( 'amrlms_purchase_history_shortcode' ) ) {
 	}
 }
 add_shortcode( 'al_purchase_history', 'amrlms_purchase_history_shortcode' );
+add_shortcode( 'al-purchase-history', 'amrlms_purchase_history_shortcode' );

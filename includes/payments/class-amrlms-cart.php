@@ -393,7 +393,9 @@ if ( ! class_exists( 'AmrLms_Cart' ) ) {
 				$price    = amrlms_get_price_as_float( (string) ( $pricing['price'] ?? 0 ) );
 				$category = $pricing['type'] ?? '';
 
-				$regular_price = $price;
+				$regular_price = isset( $pricing['regular_price'] ) && '' !== $pricing['regular_price']
+					? amrlms_get_price_as_float( (string) $pricing['regular_price'] )
+					: $price;
 
 				if ( function_exists( 'amrlms_get_price_by_coupon' ) && $user_id > 0 ) {
 					$price = (float) amrlms_get_price_by_coupon( $price, $post_id, $user_id );

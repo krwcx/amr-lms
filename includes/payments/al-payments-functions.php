@@ -81,6 +81,57 @@ function amrlms_get_currency_code(): string {
 }
 
 /**
+ * Returns the currency formatting options.
+ *
+ * @since 5.5.0
+ *
+ * @return array<string, mixed> Format: currency_pos, thousand_sep, decimal_sep, num_decimals.
+ */
+function amrlms_get_currency_format(): array {
+	$defaults = get_option( 'amrlms_settings_payments_defaults', array() );
+	$defaults = is_array( $defaults ) ? $defaults : array();
+
+	$format = array(
+		'currency_pos' => isset( $defaults['currency_pos'] ) && '' !== $defaults['currency_pos'] ? (string) $defaults['currency_pos'] : 'right_space',
+		'thousand_sep' => isset( $defaults['thousand_sep'] ) ? (string) $defaults['thousand_sep'] : ',',
+		'decimal_sep'  => isset( $defaults['decimal_sep'] ) ? (string) $defaults['decimal_sep'] : '.',
+		'num_decimals' => isset( $defaults['num_decimals'] ) ? absint( $defaults['num_decimals'] ) : 0,
+	);
+
+	// An empty decimal separator would break the number formatting.
+	if ( '' === $format['decimal_sep'] ) {
+		$format['decimal_sep'] = '.';
+	}
+
+	/**
+	 * Filters the Amr LMS currency formatting options.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param array<string, mixed> $format Currency format.
+	 */
+	return (array) apply_filters( 'amrlms_currency_format', $format );
+}
+
+/**
+ * Whether the currency formatting was changed from the defaults.
+ *
+ * Used to decide if the locale aware NumberFormatter may be used.
+ *
+ * @since 5.5.0
+ *
+ * @return bool
+ */
+function amrlms_is_currency_format_overridden(): bool {
+	$format = amrlms_get_currency_format();
+
+	return 'right_space' !== $format['currency_pos']
+		|| ',' !== $format['thousand_sep']
+		|| '.' !== $format['decimal_sep']
+		|| 0 !== (int) $format['num_decimals'];
+}
+
+/**
  * Gets the price formatted based on the AmrLms global currency configuration.
  *
  * @since 4.1.0
@@ -110,7 +161,7 @@ function amrlms_get_price_formatted( $price, string $currency_code = '' ): strin
 		return Cast::to_string( $price );
 	}
 
-	if ( class_exists( 'NumberFormatter' ) ) {
+	if ( class_exists( 'NumberFormatter' ) && ! amrlms_is_currency_format_overridden() ) {
 		$number_format = new NumberFormatter(
 			get_locale() . '@currency=' . $currency_code,
 			NumberFormatter::CURRENCY
@@ -121,11 +172,26 @@ function amrlms_get_price_formatted( $price, string $currency_code = '' ): strin
 		);
 	}
 
+	$format          = amrlms_get_currency_format();
 	$currency_symbol = amrlms_get_currency_symbol( $currency_code );
+	$formatted_price = number_format(
+		floatval( $price ),
+		(int) $format['num_decimals'],
+		(string) $format['decimal_sep'],
+		(string) $format['thousand_sep']
+	);
 
-	return strlen( $currency_symbol ) > 1
-		? "$price $currency_symbol" // it's currency code: we should display at the end of the price.
-		: "$currency_symbol{$price}"; // show the currency symbol at the beginning of the price (en_US style).
+	switch ( $format['currency_pos'] ) {
+		case 'left':
+			return $currency_symbol . $formatted_price;
+		case 'right':
+			return $formatted_price . $currency_symbol;
+		case 'left_space':
+			return $currency_symbol . ' ' . $formatted_price;
+		case 'right_space':
+		default:
+			return $formatted_price . ' ' . $currency_symbol;
+	}
 }
 
 
@@ -204,6 +270,54 @@ function amrlms_is_zero_decimal_currency( string $currency = '' ): bool {
 }
 
 /**
+ * Applies the sale price of a course/group to a pricing array.
+ *
+ * When a sale price is set and lower than the regular price the `price` key
+ * holds the sale price and `regular_price` keeps the original one.
+ *
+ * @since 5.5.0
+ *
+ * @param array  $pricing    Pricing array with a `price` key.
+ * @param string $setting    Sale price setting key (course_sale_price / group_sale_price).
+ * @param int    $post_id    Course or group post ID.
+ *
+ * @return array Pricing array with price, regular_price and on_sale keys.
+ */
+function amrlms_apply_sale_price( array $pricing, string $setting, int $post_id ): array {
+	$regular = $pricing['price'] ?? '';
+
+	if ( ! array_key_exists( 'regular_price', $pricing ) ) {
+		$pricing['regular_price'] = $regular;
+	}
+
+	$sale = amrlms_get_setting( $post_id, $setting );
+	$sale = is_string( $sale ) ? trim( $sale ) : $sale;
+
+	if ( '' === $sale || null === $sale || ! is_numeric( $sale ) ) {
+		$pricing['on_sale'] = false;
+
+		return $pricing;
+	}
+
+	if ( '' === $regular || ! is_numeric( $regular ) ) {
+		$pricing['on_sale'] = false;
+
+		return $pricing;
+	}
+
+	if ( (float) $sale >= (float) $regular ) {
+		$pricing['on_sale'] = false;
+
+		return $pricing;
+	}
+
+	$pricing['price']    = $sale;
+	$pricing['on_sale']  = true;
+
+	return $pricing;
+}
+
+/**
  * Gets the course price.
  *
  * Return an array of price type, amount and cycle.
@@ -245,6 +359,8 @@ function amrlms_get_course_price( $course = null, int $user_id = 0 ): array {
 
 	// Native Amr LMS pricing: the price comes from the course settings.
 	$pricing['price'] = amrlms_get_setting( $course->ID, 'course_price' );
+
+	$pricing = amrlms_apply_sale_price( $pricing, 'course_sale_price', $course->ID );
 
 	/**
 	 * Filters price details for a course.
@@ -297,6 +413,8 @@ function amrlms_get_group_price( $group = null, int $user_id = 0 ): array {
 
 	// Native Amr LMS pricing: the price comes from the group settings.
 	$pricing['price'] = amrlms_get_setting( $group->ID, 'group_price' );
+
+	$pricing = amrlms_apply_sale_price( $pricing, 'group_sale_price', $group->ID );
 
 	/**
 	 * Filter Group Price details.

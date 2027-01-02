@@ -590,8 +590,17 @@ class Product extends Post {
 	 * @return string
 	 */
 	public function get_display_price(): string {
-		$price         = strval( $this->get_pricing_settings()['price'] ?? '' );
+		$pricing       = $this->get_pricing_settings();
+		$price         = strval( $pricing['price'] ?? '' );
 		$display_price = $this->get_formatted_display_price( $price );
+
+		if ( ! empty( $pricing['on_sale'] ) && ! empty( $pricing['regular_price'] ) ) {
+			$display_price = sprintf(
+				'<del aria-hidden="true">%1$s</del> <ins>%2$s</ins>',
+				$this->get_formatted_display_price( strval( $pricing['regular_price'] ) ),
+				$display_price
+			);
+		}
 
 		/**
 		 * Filters product display price.

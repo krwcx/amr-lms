@@ -18,6 +18,8 @@ define( 'AMRLMS_COURSE_REVIEWS_FILE', __FILE__ );
 
 require_once AMRLMS_COURSE_REVIEWS_DIR . 'core/amrlms-course-reviews-functions.php';
 
+require_once AMRLMS_COURSE_REVIEWS_DIR . 'amrlms-course-reviews-settings.php';
+
 if ( ! class_exists( 'AmrLms_Course_Reviews' ) ) {
 	/**
 	 * Main AmrLms_Course_Reviews class.

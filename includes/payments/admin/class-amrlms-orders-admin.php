@@ -130,7 +130,7 @@ if ( ! class_exists( 'AmrLms_Orders_Admin' ) ) {
 			}
 
 			if ( 'complete' === $action ) {
-				amrlms_complete_order( $order_id );
+				amrlms_complete_order( $order_id, '', true );
 			} elseif ( 'cancel' === $action ) {
 				amrlms_cancel_order( $order_id );
 			}

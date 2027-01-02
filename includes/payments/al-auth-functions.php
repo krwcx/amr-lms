@@ -33,15 +33,19 @@ if ( ! function_exists( 'amrlms_registration_add_notice' ) ) {
 	 * @since 5.5.0
 	 *
 	 * @param string $message Notice message.
+	 * @param string $type    Notice type: error|success.
 	 *
 	 * @return void
 	 */
-	function amrlms_registration_add_notice( string $message ): void {
+	function amrlms_registration_add_notice( string $message, string $type = 'error' ): void {
 		$key     = amrlms_registration_notice_key();
 		$notices = get_transient( $key );
 		$notices = is_array( $notices ) ? $notices : array();
 
-		$notices[] = $message;
+		$notices[] = array(
+			'message' => $message,
+			'type'    => $type,
+		);
 
 		set_transient( $key, $notices, 300 );
 	}
@@ -53,7 +57,7 @@ if ( ! function_exists( 'amrlms_registration_get_notices' ) ) {
 	 *
 	 * @since 5.5.0
 	 *
-	 * @return string[]
+	 * @return array<int, array{message: string, type: string}>
 	 */
 	function amrlms_registration_get_notices(): array {
 		$key     = amrlms_registration_notice_key();
@@ -65,7 +69,20 @@ if ( ! function_exists( 'amrlms_registration_get_notices' ) ) {
 
 		delete_transient( $key );
 
-		return $notices;
+		$normalized = array();
+
+		foreach ( $notices as $notice ) {
+			if ( is_array( $notice ) ) {
+				$normalized[] = $notice;
+			} else {
+				$normalized[] = array(
+					'message' => (string) $notice,
+					'type'    => 'error',
+				);
+			}
+		}
+
+		return $normalized;
 	}
 }
 
@@ -109,7 +126,7 @@ if ( ! function_exists( 'amrlms_get_registration_redirect' ) ) {
 	 * @return string
 	 */
 	function amrlms_get_registration_redirect( string $requested = '' ): string {
-		$fallback = amrlms_get_cart_url();
+		$fallback = function_exists( 'amrlms_get_account_url' ) ? amrlms_get_account_url() : home_url( '/' );
 
 		/**
 		 * Filters the default redirect URL used after registration.
@@ -121,6 +138,95 @@ if ( ! function_exists( 'amrlms_get_registration_redirect' ) ) {
 		$fallback = (string) apply_filters( 'amrlms_registration_default_redirect', $fallback );
 
 		return wp_validate_redirect( $requested, $fallback );
+	}
+}
+
+if ( ! function_exists( 'amrlms_send_password_setup_email' ) ) {
+	/**
+	 * Sends the "set your password" email to a new customer.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param WP_User $user User object.
+	 *
+	 * @return bool True when the email was sent.
+	 */
+	function amrlms_send_password_setup_email( WP_User $user ): bool {
+		$key = get_password_reset_key( $user );
+
+		if ( is_wp_error( $key ) ) {
+			return false;
+		}
+
+		$set_password_url = add_query_arg(
+			array(
+				'action' => 'rp',
+				'key'    => $key,
+				'login'  => rawurlencode( $user->user_login ),
+			),
+			network_site_url( 'wp-login.php', 'login' )
+		);
+
+		$site_title = wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES );
+
+		$subject = sprintf(
+			/* translators: %s: site title. */
+			__( '[%s] Set your password', 'amrlms' ),
+			$site_title
+		);
+
+		$message = sprintf(
+			/* translators: 1: customer name, 2: site title, 3: set password URL. */
+			__( "Hi %1\$s,\n\nYour %2\$s account has been created. Set your password using the link below:\n\n%3\$s\n\nIf you did not request this, you can ignore this email.", 'amrlms' ),
+			$user->display_name,
+			$site_title,
+			$set_password_url
+		);
+
+		/**
+		 * Filters the password setup email.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param array<string, string> $email Email args: subject, message, content_type.
+		 * @param WP_User               $user  User object.
+		 * @param string                $url   Set password URL.
+		 */
+		$email = (array) apply_filters(
+			'amrlms_password_setup_email',
+			array(
+				'subject'      => $subject,
+				'message'      => $message,
+				'content_type' => 'text/plain',
+			),
+			$user,
+			$set_password_url
+		);
+
+		return amrlms_emails_send( $user->user_email, $email );
+	}
+}
+
+if ( ! function_exists( 'amrlms_get_registration_policies' ) ) {
+	/**
+	 * Returns the registration policies content shown below the registration form.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @return string
+	 */
+	function amrlms_get_registration_policies(): string {
+		$settings = get_option( 'amrlms_settings_account_login', array() );
+		$policies = is_array( $settings ) && ! empty( $settings['registration_policies'] ) ? (string) $settings['registration_policies'] : '';
+
+		/**
+		 * Filters the registration policies content shown below the registration form.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param string $policies Policies content.
+		 */
+		return (string) apply_filters( 'amrlms_registration_policies', $policies );
 	}
 }
 
@@ -152,7 +258,6 @@ if ( ! function_exists( 'amrlms_handle_registration' ) ) {
 		$first_name = isset( $_POST['amrlms_first_name'] ) ? sanitize_text_field( wp_unslash( $_POST['amrlms_first_name'] ) ) : '';
 		$last_name  = isset( $_POST['amrlms_last_name'] ) ? sanitize_text_field( wp_unslash( $_POST['amrlms_last_name'] ) ) : '';
 		$email      = isset( $_POST['amrlms_email'] ) ? sanitize_email( wp_unslash( $_POST['amrlms_email'] ) ) : '';
-		$password   = isset( $_POST['amrlms_password'] ) ? (string) wp_unslash( $_POST['amrlms_password'] ) : '';
 		$login      = isset( $_POST['amrlms_username'] ) ? sanitize_user( wp_unslash( $_POST['amrlms_username'] ), true ) : '';
 
 		$errors = array();
@@ -161,16 +266,6 @@ if ( ! function_exists( 'amrlms_handle_registration' ) ) {
 			$errors[] = esc_html__( 'Please enter a valid email address.', 'amrlms' );
 		} elseif ( email_exists( $email ) ) {
 			$errors[] = esc_html__( 'This email address is already registered.', 'amrlms' );
-		}
-
-		$min_length = (int) apply_filters( 'amrlms_registration_min_password_length', 8 );
-
-		if ( strlen( $password ) < $min_length ) {
-			$errors[] = sprintf(
-				/* translators: %d: minimum password length. */
-				esc_html__( 'Your password must be at least %d characters long.', 'amrlms' ),
-				$min_length
-			);
 		}
 
 		if ( '' !== $login && username_exists( $login ) ) {
@@ -187,19 +282,20 @@ if ( ! function_exists( 'amrlms_handle_registration' ) ) {
 			 *
 			 * @since 5.5.0
 			 *
-			 * @param string $role    User role.
-			 * @param string $email   User email.
+			 * @param string $role  User role.
+			 * @param string $email User email.
 			 */
-			$role = (string) apply_filters( 'amrlms_registration_user_role', 'subscriber', $email );
+			$role = (string) apply_filters( 'amrlms_registration_user_role', 'customer', $email );
 
 			$user_id = wp_insert_user(
 				array(
-					'user_login' => $login,
-					'user_email' => $email,
-					'user_pass'  => $password,
-					'first_name' => $first_name,
-					'last_name'  => $last_name,
-					'role'       => $role,
+					'user_login'   => $login,
+					'user_email'   => $email,
+					'user_pass'    => wp_generate_password( 32 ),
+					'first_name'   => $first_name,
+					'last_name'    => $last_name,
+					'display_name' => '' !== trim( $first_name . ' ' . $last_name ) ? trim( $first_name . ' ' . $last_name ) : $login,
+					'role'         => $role,
 				)
 			);
 
@@ -227,8 +323,14 @@ if ( ! function_exists( 'amrlms_handle_registration' ) ) {
 				)
 			);
 
-			wp_set_current_user( (int) $user_id );
-			wp_set_auth_cookie( (int) $user_id, true );
+			$user = get_user_by( 'id', (int) $user_id );
+
+			if ( $user instanceof WP_User ) {
+				// Account creation option: always send the password setup link.
+				amrlms_send_password_setup_email( $user );
+			}
+
+			amrlms_registration_add_notice( esc_html__( 'Your account has been created. Check your email for the link to set your password.', 'amrlms' ), 'success' );
 
 			wp_safe_redirect( $back );
 			exit;
@@ -257,11 +359,16 @@ if ( ! function_exists( 'amrlms_registration_form' ) ) {
 	function amrlms_registration_form( array $args = array() ): string {
 		$redirect = isset( $args['redirect_to'] ) ? (string) $args['redirect_to'] : '';
 		$notices  = amrlms_registration_get_notices();
+		$policies = amrlms_get_registration_policies();
 
 		ob_start();
 
 		foreach ( $notices as $notice ) {
-			printf( '<div class="al-registration-notice al-registration-notice--error">%s</div>', esc_html( $notice ) );
+			printf(
+				'<div class="al-registration-notice al-registration-notice--%1$s">%2$s</div>',
+				esc_attr( 'success' === ( $notice['type'] ?? 'error' ) ? 'success' : 'error' ),
+				esc_html( (string) ( $notice['message'] ?? '' ) )
+			);
 		}
 		?>
 		<form class="al-registration__form" method="post" action="">
@@ -281,15 +388,17 @@ if ( ! function_exists( 'amrlms_registration_form' ) ) {
 				<label for="amrlms-username"><?php esc_html_e( 'Username (optional)', 'amrlms' ); ?></label>
 				<input type="text" id="amrlms-username" name="amrlms_username" autocomplete="username">
 			</p>
-			<p class="al-registration__field">
-				<label for="amrlms-password"><?php esc_html_e( 'Password', 'amrlms' ); ?> <span class="al-required">*</span></label>
-				<input type="password" id="amrlms-password" name="amrlms_password" autocomplete="new-password" required>
-			</p>
 
 			<?php wp_nonce_field( 'amrlms_register', 'amrlms_register_nonce' ); ?>
 			<input type="hidden" name="redirect_to" value="<?php echo esc_attr( $redirect ); ?>">
 
 			<button class="al-button" type="submit"><?php esc_html_e( 'Create account', 'amrlms' ); ?></button>
+
+			<?php if ( '' !== $policies ) : ?>
+				<div class="al-registration__policies">
+					<?php echo wp_kses_post( wpautop( $policies ) ); ?>
+				</div>
+			<?php endif; ?>
 		</form>
 		<?php
 
@@ -297,9 +406,106 @@ if ( ! function_exists( 'amrlms_registration_form' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_login_register_form' ) ) {
+	/**
+	 * Renders the login / registration widget with a form switch.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param array<string, mixed> $args Widget arguments: redirect_to (string), active (login|register).
+	 *
+	 * @return string
+	 */
+	function amrlms_login_register_form( array $args = array() ): string {
+		$redirect = isset( $args['redirect_to'] ) ? (string) $args['redirect_to'] : '';
+		$active   = isset( $args['active'] ) ? (string) $args['active'] : 'login';
+
+		if ( isset( $_GET['amrlms-view'] ) && 'register' === sanitize_key( wp_unslash( $_GET['amrlms-view'] ) ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$active = 'register';
+		}
+
+		$active = in_array( $active, array( 'login', 'register' ), true ) ? $active : 'login';
+
+		$settings       = get_option( 'amrlms_settings_account_login', array() );
+		$allow_register = ! is_array( $settings ) || ! isset( $settings['create_account_on_account_page'] ) || 'on' === $settings['create_account_on_account_page'];
+
+		ob_start();
+		?>
+		<div class="al-lr" data-active="<?php echo esc_attr( $active ); ?>">
+			<div class="al-lr__switch" role="tablist">
+				<button type="button" role="tab" class="al-lr__switch-btn" data-form="login" aria-selected="<?php echo 'login' === $active ? 'true' : 'false'; ?>">
+					<?php esc_html_e( 'Login', 'amrlms' ); ?>
+				</button>
+				<?php if ( $allow_register ) : ?>
+					<button type="button" role="tab" class="al-lr__switch-btn" data-form="register" aria-selected="<?php echo 'register' === $active ? 'true' : 'false'; ?>">
+						<?php esc_html_e( 'Register', 'amrlms' ); ?>
+					</button>
+				<?php endif; ?>
+			</div>
+
+			<div class="al-lr__panel al-lr__panel--login" role="tabpanel"<?php echo 'login' === $active ? '' : ' hidden'; ?>>
+				<?php echo amrlms_login_form( array( 'redirect_to' => $redirect ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+			</div>
+
+			<?php if ( $allow_register ) : ?>
+				<div class="al-lr__panel al-lr__panel--register" role="tabpanel"<?php echo 'register' === $active ? '' : ' hidden'; ?>>
+					<?php echo amrlms_registration_form( array( 'redirect_to' => $redirect ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Escaped in the form renderer. ?>
+				</div>
+			<?php endif; ?>
+		</div>
+		<?php
+
+		return (string) ob_get_clean();
+	}
+}
+
+if ( ! function_exists( 'amrlms_login_register_shortcode' ) ) {
+	/**
+	 * Renders the `[al-login-register]` shortcode.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param array<string, mixed> $atts Shortcode attributes.
+	 *
+	 * @return string
+	 */
+	function amrlms_login_register_shortcode( $atts = array() ): string {
+		$atts = shortcode_atts(
+			array(
+				'redirect_to' => '',
+			),
+			(array) $atts,
+			'al-login-register'
+		);
+
+		if ( is_user_logged_in() ) {
+			$account_url = function_exists( 'amrlms_get_account_url' ) ? amrlms_get_account_url() : '';
+
+			$html = '<p>' . esc_html__( 'You are logged in.', 'amrlms' ) . '</p>';
+
+			if ( '' !== $account_url ) {
+				$html .= '<p><a class="al-button" href="' . esc_url( $account_url ) . '">' . esc_html__( 'Go to my account', 'amrlms' ) . '</a></p>';
+			}
+
+			return $html;
+		}
+
+		$redirect = (string) $atts['redirect_to'];
+
+		if ( '' === $redirect && isset( $_GET['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$redirect = sanitize_text_field( wp_unslash( $_GET['redirect_to'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		}
+
+		return amrlms_login_register_form( array( 'redirect_to' => $redirect ) );
+	}
+}
+add_shortcode( 'al-login-register', 'amrlms_login_register_shortcode' );
+add_shortcode( 'al_login_register', 'amrlms_login_register_shortcode' );
+
+// Backwards compatible shortcodes: [al_registration] now renders the login/register widget.
 if ( ! function_exists( 'amrlms_registration_shortcode' ) ) {
 	/**
-	 * Renders the `[al_registration]` shortcode.
+	 * Renders the legacy `[al_registration]` shortcode.
 	 *
 	 * @since 5.5.0
 	 *
@@ -308,23 +514,7 @@ if ( ! function_exists( 'amrlms_registration_shortcode' ) ) {
 	 * @return string
 	 */
 	function amrlms_registration_shortcode( $atts = array() ): string {
-		if ( is_user_logged_in() ) {
-			return '<p>' . esc_html__( 'You are already registered and logged in.', 'amrlms' ) . '</p>';
-		}
-
-		$atts = shortcode_atts(
-			array(
-				'redirect_to' => '',
-			),
-			(array) $atts,
-			'al_registration'
-		);
-
-		return amrlms_registration_form(
-			array(
-				'redirect_to' => (string) $atts['redirect_to'],
-			)
-		);
+		return amrlms_login_register_shortcode( $atts );
 	}
 }
 add_shortcode( 'al_registration', 'amrlms_registration_shortcode' );
@@ -383,7 +573,7 @@ if ( ! function_exists( 'amrlms_login_form' ) ) {
 
 if ( ! function_exists( 'amrlms_login_form_shortcode' ) ) {
 	/**
-	 * Renders the `[al_login]` shortcode.
+	 * Renders the legacy `[al_login]` shortcode (now the login/register widget).
 	 *
 	 * @since 5.5.0
 	 *
@@ -392,37 +582,7 @@ if ( ! function_exists( 'amrlms_login_form_shortcode' ) ) {
 	 * @return string
 	 */
 	function amrlms_login_form_shortcode( $atts = array() ): string {
-		$atts = shortcode_atts(
-			array(
-				'redirect_to' => '',
-			),
-			(array) $atts,
-			'al_login'
-		);
-
-		if ( is_user_logged_in() ) {
-			$history_url = amrlms_get_purchase_history_page_id() > 0 ? (string) get_permalink( amrlms_get_purchase_history_page_id() ) : '';
-
-			$html = '<p>' . esc_html__( 'You are logged in.', 'amrlms' ) . '</p>';
-
-			if ( '' !== $history_url ) {
-				$html .= '<p><a class="al-button" href="' . esc_url( $history_url ) . '">' . esc_html__( 'View your purchase history', 'amrlms' ) . '</a></p>';
-			}
-
-			return $html;
-		}
-
-		$redirect = (string) $atts['redirect_to'];
-
-		if ( '' === $redirect && isset( $_GET['redirect_to'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			$redirect = sanitize_text_field( wp_unslash( $_GET['redirect_to'] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-		}
-
-		return amrlms_login_form(
-			array(
-				'redirect_to' => $redirect,
-			)
-		);
+		return amrlms_login_register_shortcode( $atts );
 	}
 }
 add_shortcode( 'al_login', 'amrlms_login_form_shortcode' );

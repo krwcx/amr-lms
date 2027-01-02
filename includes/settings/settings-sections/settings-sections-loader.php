@@ -104,10 +104,18 @@ require_once __DIR__ . '/class-al-settings-section-ai-integrations.php';
 // Experiments.
 require_once __DIR__ . '/class-al-settings-section-experiments-list.php';
 
-// Payments ( 5.5.0) - general payment settings + one section per registered payment gateway.
+// Payments ( 5.5.0) - general payment settings, checkout options, geolocation,
+// store pages and one section per registered payment gateway.
 require_once __DIR__ . '/class-al-settings-section-payments-general.php';
+require_once __DIR__ . '/class-al-settings-section-payments-checkout.php';
+require_once __DIR__ . '/class-al-settings-section-payments-geolocation.php';
 require_once __DIR__ . '/class-al-settings-section-payments-pages.php';
 require_once __DIR__ . '/class-al-settings-section-payment-gateway.php';
+
+// Account / Login & Registration ( 5.5.0).
+require_once __DIR__ . '/class-al-settings-section-account-login.php';
+require_once __DIR__ . '/class-al-settings-section-account-endpoints.php';
+require_once __DIR__ . '/class-al-settings-section-account-reviews.php';
 
 // Assignments.
 require_once __DIR__ . '/class-al-settings-section-assignments-cpt.php';

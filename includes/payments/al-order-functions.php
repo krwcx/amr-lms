@@ -234,6 +234,51 @@ if ( ! function_exists( 'amrlms_get_order_key' ) ) {
 	}
 }
 
+if ( ! function_exists( 'amrlms_get_order_user' ) ) {
+	/**
+	 * Returns the customer (user) of an order.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param int $order_id Order ID.
+	 *
+	 * @return WP_User|null
+	 */
+	function amrlms_get_order_user( int $order_id ): ?WP_User {
+		$order_id = absint( $order_id );
+
+		if ( empty( $order_id ) ) {
+			return null;
+		}
+
+		$author_id = (int) get_post_field( 'post_author', $order_id );
+
+		if ( $author_id > 0 ) {
+			$user = get_user_by( 'id', $author_id );
+
+			if ( $user instanceof WP_User ) {
+				return $user;
+			}
+		}
+
+		foreach ( amrlms_get_order_children( $order_id ) as $transaction_id ) {
+			$transaction = Transaction::find( (int) $transaction_id );
+
+			if ( ! $transaction instanceof Transaction ) {
+				continue;
+			}
+
+			$user = $transaction->get_user();
+
+			if ( $user instanceof WP_User && $user->exists() ) {
+				return $user;
+			}
+		}
+
+		return null;
+	}
+}
+
 if ( ! function_exists( 'amrlms_create_order' ) ) {
 	/**
 	 * Creates a pending order with a transaction per item.
@@ -317,10 +362,11 @@ if ( ! function_exists( 'amrlms_complete_order' ) ) {
 	 *
 	 * @param int    $order_id               Order (parent transaction) ID or a single transaction ID.
 	 * @param string $gateway_transaction_id Gateway transaction ID. Optional.
+	 * @param bool   $force                  Whether to complete even if "Auto-Complete Paid Orders" is off.
 	 *
 	 * @return bool
 	 */
-	function amrlms_complete_order( int $order_id, string $gateway_transaction_id = '' ): bool {
+	function amrlms_complete_order( int $order_id, string $gateway_transaction_id = '', bool $force = false ): bool {
 		$order_id = absint( $order_id );
 
 		if ( empty( $order_id ) ) {
@@ -328,6 +374,30 @@ if ( ! function_exists( 'amrlms_complete_order' ) ) {
 		}
 
 		if ( amrlms_is_order_completed( $order_id ) ) {
+			return true;
+		}
+
+		if ( ! $force
+			&& function_exists( 'amrlms_checkout_setting' )
+			&& ! amrlms_commerce_switch_on( amrlms_checkout_setting( 'auto_complete_orders', 'on' ) )
+		) {
+			// The payment is recorded but the order is left pending for a manual completion.
+			update_post_meta( $order_id, 'amrlms_order_paid_at', time() );
+
+			if ( '' !== $gateway_transaction_id ) {
+				update_post_meta( $order_id, 'amrlms_order_paid_transaction_id', $gateway_transaction_id );
+			}
+
+			/**
+			 * Fires when a payment was received but the order awaits manual completion.
+			 *
+			 * @since 5.5.0
+			 *
+			 * @param int    $order_id               Order ID.
+			 * @param string $gateway_transaction_id Gateway transaction ID.
+			 */
+			do_action( 'amrlms_order_paid_pending_completion', $order_id, $gateway_transaction_id );
+
 			return true;
 		}
 

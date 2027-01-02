@@ -40,9 +40,21 @@ if ( ( class_exists( 'AmrLms_Settings_Section' ) ) && ( ! class_exists( 'AmrLms_
 		public function load_settings_values() {
 			parent::load_settings_values();
 
-			if ( ! isset( $this->setting_option_values['currency'] ) ) {
-				$this->setting_option_values['currency'] = 'USD';
+			$defaults = array(
+				'currency'     => 'USD',
+				'currency_pos' => 'right_space',
+				'thousand_sep' => ',',
+				'decimal_sep'  => '.',
+				'num_decimals' => 0,
+			);
+
+			foreach ( $defaults as $key => $default ) {
+				if ( ! isset( $this->setting_option_values[ $key ] ) || '' === $this->setting_option_values[ $key ] ) {
+					$this->setting_option_values[ $key ] = $default;
+				}
 			}
+
+			$this->setting_option_values['num_decimals'] = absint( $this->setting_option_values['num_decimals'] );
 		}
 
 		/**
@@ -92,7 +104,7 @@ if ( ( class_exists( 'AmrLms_Settings_Section' ) ) && ( ! class_exists( 'AmrLms_
 		 */
 		public function load_settings_fields() {
 			$this->setting_option_fields = array(
-				'currency' => array(
+				'currency'     => array(
 					'name'      => 'currency',
 					'type'      => 'select',
 					'label'     => esc_html__( 'Currency', 'amrlms' ),
@@ -100,6 +112,49 @@ if ( ( class_exists( 'AmrLms_Settings_Section' ) ) && ( ! class_exists( 'AmrLms_
 					'value'     => $this->setting_option_values['currency'],
 					'options'   => $this->get_currency_options(),
 					'default'   => 'USD',
+				),
+				'currency_pos' => array(
+					'name'      => 'currency_pos',
+					'type'      => 'select',
+					'label'     => esc_html__( 'Currency position', 'amrlms' ),
+					'help_text' => esc_html__( 'Position of the currency symbol relative to the price.', 'amrlms' ),
+					'value'     => $this->setting_option_values['currency_pos'],
+					'default'   => 'right_space',
+					'options'   => array(
+						'left'        => esc_html__( 'Left', 'amrlms' ),
+						'right'       => esc_html__( 'Right', 'amrlms' ),
+						'left_space'  => esc_html__( 'Left with space', 'amrlms' ),
+						'right_space' => esc_html__( 'Right with space', 'amrlms' ),
+					),
+				),
+				'thousand_sep' => array(
+					'name'      => 'thousand_sep',
+					'type'      => 'text',
+					'class'     => '-small',
+					'label'     => esc_html__( 'Thousand separator', 'amrlms' ),
+					'value'     => $this->setting_option_values['thousand_sep'],
+					'default'   => ',',
+				),
+				'decimal_sep'  => array(
+					'name'      => 'decimal_sep',
+					'type'      => 'text',
+					'class'     => '-small',
+					'label'     => esc_html__( 'Decimal separator', 'amrlms' ),
+					'value'     => $this->setting_option_values['decimal_sep'],
+					'default'   => '.',
+				),
+				'num_decimals' => array(
+					'name'      => 'num_decimals',
+					'type'      => 'number',
+					'class'     => '-small',
+					'label'     => esc_html__( 'Number of decimals', 'amrlms' ),
+					'value'     => $this->setting_option_values['num_decimals'],
+					'default'   => 0,
+					'attrs'     => array(
+						'min'  => '0',
+						'max'  => '6',
+						'step' => '1',
+					),
 				),
 			);
 

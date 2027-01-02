@@ -48,6 +48,7 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 		$this->settings_fields_map = array(
 			'course_price_type' => 'course_price_type',
 			'course_price'      => 'course_price',
+			'course_sale_price' => 'course_sale_price',
 		);
 
 		parent::__construct();
@@ -128,6 +129,30 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 							'fieal_key'   => 'course_price',
 							// Translators: placeholder: Course.
 							'description' => sprintf( esc_html_x( 'Price of the %s', 'placeholder: Course', 'amrlms' ), amrlms_get_custom_label( 'course' ) ),
+							'type'        => 'number',
+							'default'     => 0,
+						],
+					],
+				],
+			],
+			'course_sale_price'              => [
+				'name'      => 'course_sale_price',
+				'label'     => esc_html__( 'Sale price', 'amrlms' ),
+				'type'      => 'number',
+				'value'     => $this->setting_option_values['course_sale_price'],
+				'help_text' => esc_html__( 'Discounted price charged while the course is on sale. Leave empty for no discount.', 'amrlms' ),
+				'attrs'     => [
+					'step' => '0.01',
+					'min'  => '0',
+				],
+				'default'   => '',
+				'rest'      => [
+					'show_in_rest' => AmrLms_REST_API::enabled(),
+					'rest_args'    => [
+						'schema' => [
+							'fieal_key'   => 'course_sale_price',
+							// Translators: placeholder: Course.
+							'description' => sprintf( esc_html_x( 'Sale price of the %s', 'placeholder: Course', 'amrlms' ), amrlms_get_custom_label( 'course' ) ),
 							'type'        => 'number',
 							'default'     => 0,
 						],
@@ -270,6 +295,10 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 
 			if ( ! isset( $settings_values['course_price'] ) ) {
 				$settings_values['course_price'] = '';
+			}
+
+			if ( ! isset( $settings_values['course_sale_price'] ) ) {
+				$settings_values['course_sale_price'] = '';
 			}
 
 			/** This filter is documented in includes/settings/settings-metaboxes/class-al-settings-metabox-course-access-settings.php */
