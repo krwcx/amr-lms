@@ -94,6 +94,23 @@ function amrlms_load_resources() {
 		$amrlms_assets_loaded['styles']['amrlms_template_style_css'] = __FUNCTION__;
 	}
 
+	/**
+	 * Store page styles: only needed on the pages selected as Amr LMS store pages
+	 * (checkout, account, login, registration and orders).
+	 *
+	 * The stylesheet is direction-agnostic (logical properties), so no RTL
+	 * replacement file is needed.
+	 */
+	if ( function_exists( 'amrlms_is_commerce_page' ) && amrlms_is_commerce_page() ) {
+		wp_enqueue_style(
+			'amrlms-commerce',
+			AMRLMS_LMS_PLUGIN_URL . 'assets/css/amrlms-commerce' . amrlms_min_asset() . '.css',
+			array( 'amrlms' ),
+			AMRLMS_SCRIPT_VERSION_TOKEN
+		);
+		$amrlms_assets_loaded['styles']['amrlms-commerce'] = __FUNCTION__;
+	}
+
 	$filepath = AMRLMS_LMS_PLUGIN_URL . 'assets/js/amrlms-payments' . amrlms_min_asset() . '.js';
 	if ( ! empty( $filepath ) ) {
 		wp_register_script(
