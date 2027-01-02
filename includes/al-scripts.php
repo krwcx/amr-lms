@@ -238,6 +238,11 @@ function amrlms_should_load_front_assets() {
 		}
 	}
 
+	// Pages selected as Amr LMS store pages in the settings (checkout, account, login, ...).
+	if ( ! $load && is_page() && function_exists( 'amrlms_is_commerce_page' ) && amrlms_is_commerce_page() ) {
+		$load = true;
+	}
+
 	if ( ! $load ) {
 		$post = get_post();
 

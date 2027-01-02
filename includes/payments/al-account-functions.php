@@ -22,7 +22,7 @@ if ( ! function_exists( 'amrlms_get_account_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_account_page_id(): int {
-		return amrlms_get_or_create_commerce_page( 'account', 'lms-account', __( 'My Account', 'amrlms' ), '[al_account]' );
+		return amrlms_get_commerce_page_id( 'account' );
 	}
 }
 

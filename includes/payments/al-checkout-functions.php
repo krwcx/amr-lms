@@ -14,28 +14,85 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'AMRLMS_COMMERCE_PAGES_OPTION' ) ) {
-	define( 'AMRLMS_COMMERCE_PAGES_OPTION', 'amrlms_commerce_pages' );
+	define( 'AMRLMS_COMMERCE_PAGES_OPTION', 'amrlms_settings_payments_pages' );
+}
+
+if ( ! defined( 'AMRLMS_COMMERCE_PAGES_LEGACY_OPTION' ) ) {
+	define( 'AMRLMS_COMMERCE_PAGES_LEGACY_OPTION', 'amrlms_commerce_pages' );
 }
 
 /* -------------------------------------------------------------------------
  * Pages
  * ---------------------------------------------------------------------- */
 
-if ( ! function_exists( 'amrlms_get_commerce_page_id' ) ) {
+if ( ! function_exists( 'amrlms_get_commerce_page_definitions' ) ) {
 	/**
-	 * Returns the ID of a commerce page (checkout, register, purchase_history).
+	 * Returns the Amr LMS store pages definitions.
 	 *
 	 * @since 5.5.0
 	 *
-	 * @param string $key Page key.
+	 * @return array<string, array<string, string>> Page key => label/shortcode.
+	 */
+	function amrlms_get_commerce_page_definitions(): array {
+		/**
+		 * Filters the Amr LMS store pages definitions.
+		 *
+		 * @since 5.5.0
+		 *
+		 * @param array<string, array<string, string>> $pages Page key => [label, shortcode].
+		 */
+		return (array) apply_filters(
+			'amrlms_commerce_page_definitions',
+			array(
+				'checkout'         => array(
+					'label'     => __( 'Checkout', 'amrlms' ),
+					'shortcode' => '[al_checkout]',
+				),
+				'account'          => array(
+					'label'     => __( 'My Account', 'amrlms' ),
+					'shortcode' => '[al_account]',
+				),
+				'login'            => array(
+					'label'     => __( 'Login', 'amrlms' ),
+					'shortcode' => '[al_login]',
+				),
+				'register'         => array(
+					'label'     => __( 'Registration', 'amrlms' ),
+					'shortcode' => '[al_registration]',
+				),
+				'purchase_history' => array(
+					'label'     => __( 'Orders', 'amrlms' ),
+					'shortcode' => '[al_purchase_history]',
+				),
+			)
+		);
+	}
+}
+
+if ( ! function_exists( 'amrlms_get_commerce_page_id' ) ) {
+	/**
+	 * Returns the ID of a store page chosen in the Amr LMS settings.
+	 *
+	 * Pages are never created automatically; an empty value means the page was
+	 * not selected yet.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param string $key Page key. See amrlms_get_commerce_page_definitions().
 	 *
 	 * @return int
 	 */
 	function amrlms_get_commerce_page_id( string $key ): int {
-		$pages = get_option( AMRLMS_COMMERCE_PAGES_OPTION, array() );
-		$id    = is_array( $pages ) ? absint( $pages[ $key ] ?? 0 ) : 0;
+		$pages = get_option( AMRLMS_COMMERCE_PAGES_OPTION, false );
 
-		if ( $id > 0 && 'publish' === get_post_status( $id ) ) {
+		if ( ! is_array( $pages ) ) {
+			// Backwards compatibility: pages selected before the settings were moved.
+			$pages = get_option( AMRLMS_COMMERCE_PAGES_LEGACY_OPTION, array() );
+		}
+
+		$id = is_array( $pages ) ? absint( $pages[ $key ] ?? 0 ) : 0;
+
+		if ( $id > 0 && 'page' === get_post_type( $id ) && in_array( get_post_status( $id ), array( 'publish', 'private' ), true ) ) {
 			return $id;
 		}
 
@@ -43,53 +100,86 @@ if ( ! function_exists( 'amrlms_get_commerce_page_id' ) ) {
 	}
 }
 
-if ( ! function_exists( 'amrlms_get_or_create_commerce_page' ) ) {
+if ( ! function_exists( 'amrlms_is_commerce_page' ) ) {
 	/**
-	 * Returns a commerce page ID, creating the page when it does not exist yet.
+	 * Whether a page is one of the store pages selected in the settings.
 	 *
 	 * @since 5.5.0
 	 *
-	 * @param string $key       Page key.
-	 * @param string $slug      Page slug.
-	 * @param string $title     Page title.
-	 * @param string $shortcode Shortcode used as the page content.
+	 * @param int $post_id Optional. Page ID. Defaults to the queried page.
 	 *
-	 * @return int
+	 * @return bool
 	 */
-	function amrlms_get_or_create_commerce_page( string $key, string $slug, string $title, string $shortcode ): int {
-		$page_id = amrlms_get_commerce_page_id( $key );
+	function amrlms_is_commerce_page( int $post_id = 0 ): bool {
+		if ( 0 === $post_id ) {
+			if ( ! is_page() ) {
+				return false;
+			}
 
-		if ( $page_id > 0 ) {
-			return $page_id;
+			$post_id = (int) get_queried_object_id();
 		}
 
-		$existing  = get_page_by_path( $slug );
-		$has_short = $existing instanceof WP_Post && false !== strpos( (string) $existing->post_content, trim( $shortcode, '[]' ) );
-
-		if ( $has_short ) {
-			$page_id = (int) $existing->ID;
-		} else {
-			$page_id = (int) wp_insert_post(
-				array(
-					'post_title'   => $title,
-					'post_name'    => $slug,
-					'post_content' => $shortcode,
-					'post_status'  => 'publish',
-					'post_type'    => 'page',
-				)
-			);
+		if ( $post_id <= 0 ) {
+			return false;
 		}
 
-		if ( $page_id > 0 ) {
-			$pages         = get_option( AMRLMS_COMMERCE_PAGES_OPTION, array() );
-			$pages         = is_array( $pages ) ? $pages : array();
-			$pages[ $key ] = $page_id;
-			update_option( AMRLMS_COMMERCE_PAGES_OPTION, $pages );
+		foreach ( array_keys( amrlms_get_commerce_page_definitions() ) as $key ) {
+			if ( amrlms_get_commerce_page_id( (string) $key ) === $post_id ) {
+				return true;
+			}
 		}
 
-		return $page_id;
+		return false;
 	}
 }
+
+if ( ! function_exists( 'amrlms_get_commerce_page_state_label' ) ) {
+	/**
+	 * Returns the "Amr LMS <page>" label of a store page.
+	 *
+	 * @since 5.5.0
+	 *
+	 * @param int $post_id Page ID.
+	 *
+	 * @return string Empty string when the page is not an Amr LMS page.
+	 */
+	function amrlms_get_commerce_page_state_label( int $post_id ): string {
+		foreach ( amrlms_get_commerce_page_definitions() as $key => $definition ) {
+			if ( amrlms_get_commerce_page_id( (string) $key ) === $post_id ) {
+				return sprintf(
+					/* translators: %s: store page label (Checkout, My Account, ...). */
+					esc_html_x( 'Amr LMS %s', 'store page state label', 'amrlms' ),
+					(string) $definition['label']
+				);
+			}
+		}
+
+		return '';
+	}
+}
+
+/**
+ * Adds the Amr LMS page state to the selected store pages in the pages list.
+ *
+ * @since 5.5.0
+ *
+ * @param array<string, string> $post_states Post states.
+ * @param WP_Post               $post        Post object.
+ *
+ * @return array<string, string>
+ */
+function amrlms_commerce_page_post_states( $post_states, $post ) {
+	if ( $post instanceof WP_Post && 'page' === $post->post_type ) {
+		$label = amrlms_get_commerce_page_state_label( (int) $post->ID );
+
+		if ( '' !== $label ) {
+			$post_states['amrlms_commerce_page'] = $label;
+		}
+	}
+
+	return $post_states;
+}
+add_filter( 'display_post_states', 'amrlms_commerce_page_post_states', 10, 2 );
 
 if ( ! function_exists( 'amrlms_get_checkout_page_id' ) ) {
 	/**
@@ -100,7 +190,7 @@ if ( ! function_exists( 'amrlms_get_checkout_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_checkout_page_id(): int {
-		return amrlms_get_or_create_commerce_page( 'checkout', 'lms-checkout', __( 'Checkout', 'amrlms' ), '[al_checkout]' );
+		return amrlms_get_commerce_page_id( 'checkout' );
 	}
 }
 
@@ -113,7 +203,7 @@ if ( ! function_exists( 'amrlms_get_registration_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_registration_page_id(): int {
-		return amrlms_get_or_create_commerce_page( 'register', 'lms-register', __( 'Register', 'amrlms' ), '[al_registration]' );
+		return amrlms_get_commerce_page_id( 'register' );
 	}
 }
 
@@ -126,7 +216,7 @@ if ( ! function_exists( 'amrlms_get_purchase_history_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_purchase_history_page_id(): int {
-		return amrlms_get_or_create_commerce_page( 'purchase_history', 'purchase-history', __( 'Purchase History', 'amrlms' ), '[al_purchase_history]' );
+		return amrlms_get_commerce_page_id( 'purchase_history' );
 	}
 }
 
@@ -139,9 +229,54 @@ if ( ! function_exists( 'amrlms_get_login_page_id' ) ) {
 	 * @return int
 	 */
 	function amrlms_get_login_page_id(): int {
-		return amrlms_get_or_create_commerce_page( 'login', 'lms-login', __( 'Login', 'amrlms' ), '[al_login]' );
+		return amrlms_get_commerce_page_id( 'login' );
 	}
 }
+
+/**
+ * Warns the admin when the Amr LMS store pages are not all selected.
+ *
+ * @since 5.5.0
+ *
+ * @return void
+ */
+function amrlms_commerce_pages_admin_notice(): void {
+	if ( ! current_user_can( AMRLMS_ADMIN_CAPABILITY_CHECK ) ) {
+		return;
+	}
+
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+
+	if ( ! $screen instanceof WP_Screen || false === strpos( (string) $screen->id, 'amrlms' ) ) {
+		return;
+	}
+
+	$missing = array();
+
+	foreach ( amrlms_get_commerce_page_definitions() as $key => $definition ) {
+		if ( 0 === amrlms_get_commerce_page_id( (string) $key ) ) {
+			$missing[] = (string) $definition['label'];
+		}
+	}
+
+	if ( empty( $missing ) ) {
+		return;
+	}
+
+	printf(
+		'<div class="notice notice-warning"><p>%1$s</p><p><a class="button" href="%2$s">%3$s</a></p></div>',
+		esc_html(
+			sprintf(
+				/* translators: %s: list of page labels. */
+				__( 'Amr LMS store pages are not set: %s.', 'amrlms' ),
+				implode( ', ', $missing )
+			)
+		),
+		esc_url( add_query_arg( 'page', 'amrlms_lms_payments', admin_url( 'admin.php' ) ) ),
+		esc_html__( 'Choose the store pages', 'amrlms' )
+	);
+}
+add_action( 'admin_notices', 'amrlms_commerce_pages_admin_notice' );
 
 /* -------------------------------------------------------------------------
  * URLs
