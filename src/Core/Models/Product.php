@@ -583,25 +583,6 @@ class Product extends Post {
 	}
 
 	/**
-	 * Returns the WooCommerce product assigned to this course or group.
-	 *
-	 * @since 5.4.0
-	 *
-	 * @return WC_Product|null
-	 */
-	private function get_wc_product() {
-		if ( amrlms_is_course_post( $this->post ) && function_exists( 'amrlms_get_course_product' ) ) {
-			return amrlms_get_course_product( $this->get_id() );
-		}
-
-		if ( amrlms_is_group_post( $this->post ) && function_exists( 'amrlms_get_group_product' ) ) {
-			return amrlms_get_group_product( $this->get_id() );
-		}
-
-		return null;
-	}
-
-	/**
 	 * Returns the display price.
 	 *
 	 * @since 4.6.0

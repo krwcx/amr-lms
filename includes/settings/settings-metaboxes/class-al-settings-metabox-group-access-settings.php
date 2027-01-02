@@ -58,9 +58,7 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 			// Map internal settings field ID to legacy field ID.
 			$this->settings_fields_map = array(
 				'group_price_type'                      => 'group_price_type',
-				'group_product'                         => 'group_product',
 				'group_price'                           => 'group_price',
-
 				Group_Access_Settings::$fieal_start_date => Group_Access_Settings::$fieal_start_date,
 				Group_Access_Settings::$fieal_end_date   => Group_Access_Settings::$fieal_end_date,
 				'group_seats_limit'                     => 'group_seats_limit',
@@ -161,79 +159,13 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 		 *
 		 * @since 3.2.0
 		 */
-		/**
-		 * Returns the WooCommerce group product options for the "Sold via" field.
-		 *
-		 * @since 5.4.0
-		 *
-		 * @return array<int|string, string>
-		 */
-		protected function get_group_product_options(): array {
-			$options = array(
-				'' => esc_html__( '— Select a product —', 'amrlms' ),
-			);
-
-			if ( ! post_type_exists( 'product' ) || ! taxonomy_exists( 'product_type' ) ) {
-				return $options;
-			}
-
-			$products = get_posts(
-				array(
-					'post_type'      => 'product',
-					'post_status'    => array( 'publish', 'private', 'draft' ),
-					'posts_per_page' => -1,
-					'fields'         => 'ids',
-					'orderby'        => 'title',
-					'order'          => 'ASC',
-					'no_found_rows'  => true,
-					'tax_query'      => array(
-						array(
-							'taxonomy' => 'product_type',
-							'field'    => 'slug',
-							'terms'    => 'course',
-						),
-					),
-				)
-			);
-
-			foreach ( $products as $product_id ) {
-				$options[ $product_id ] = get_the_title( $product_id ) . ' (#' . absint( $product_id ) . ')';
-			}
-
-			return $options;
-		}
-
 		public function load_settings_fields() {
 			global $amrlms_lms;
 
 			$this->settings_sub_option_fields = array();
 
 			$this->setting_option_fields = array(
-				'group_product' => array(
-					'name'      => 'group_product',
-					'label'     => esc_html__( 'Sold via', 'amrlms' ),
-					'type'      => 'select',
-					'value'     => $this->setting_option_values['group_product'],
-					'options'   => $this->get_group_product_options(),
-					'help_text' => sprintf(
-						// translators: placeholder: Group.
-						esc_html_x( 'Select the WooCommerce product used to sell this %s. The price and add-to-cart link come from the product.', 'placeholder: group', 'amrlms' ),
-						amrlms_get_custom_label_lower( 'group' )
-					),
-					'default'   => '',
-					'rest'      => array(
-						'show_in_rest' => AmrLms_REST_API::enabled(),
-						'rest_args'    => array(
-							'schema' => array(
-								'fieal_key'   => 'group_product',
-								// translators: placeholder: Group.
-								'description' => sprintf( esc_html_x( 'Sold via %s product', 'placeholder: Group', 'amrlms' ), amrlms_get_custom_label( 'group' ) ),
-								'type'        => 'integer',
-								'default'     => 0,
-							),
-						),
-					),
-				),				'group_price'   => array(
+				'group_price'   => array(
 					'name'      => 'group_price',
 					'label'     => esc_html__( 'Price', 'amrlms' ),
 					'type'      => 'number',
@@ -433,9 +365,6 @@ if ( ( class_exists( 'AmrLms_Settings_Metabox' ) ) && ( ! class_exists( 'AmrLms_
 					$settings_values['group_price_type'] = '';
 				}
 
-				if ( ! isset( $settings_values['group_product'] ) ) {
-					$settings_values['group_product'] = '';
-				}
 
 				if ( ! isset( $settings_values['group_price'] ) ) {
 					$settings_values['group_price'] = '';

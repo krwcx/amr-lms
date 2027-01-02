@@ -535,8 +535,6 @@ return array(
     'AmrLms\\Core\\Modules\\Support\\Provider' => $baseDir . '/src/Core/Modules/Support/Provider.php',
     'AmrLms\\Core\\Modules\\Support\\Requirements\\WordPress' => $baseDir . '/src/Core/Modules/Support/Requirements/WordPress.php',
     'AmrLms\\Core\\Modules\\Support\\TrustedLogin\\TrustedLogin' => $baseDir . '/src/Core/Modules/Support/TrustedLogin/TrustedLogin.php',
-    'AmrLms\\Core\\Modules\\WooCommerce\\Provider' => $baseDir . '/src/Core/Modules/WooCommerce/Provider.php',
-    'AmrLms\\Core\\Modules\\WooCommerce\\Sub_Plugin' => $baseDir . '/src/Core/Modules/WooCommerce/Sub_Plugin.php',
     'AmrLms\\Core\\Notifications\\Provider' => $baseDir . '/src/Core/Notifications/Provider.php',
     'AmrLms\\Core\\Notifications\\Sub_Plugin' => $baseDir . '/src/Core/Notifications/Sub_Plugin.php',
     'AmrLms\\Core\\Provider' => $baseDir . '/src/Core/Provider.php',

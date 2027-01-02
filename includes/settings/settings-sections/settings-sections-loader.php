@@ -102,7 +102,8 @@ require_once __DIR__ . '/class-al-settings-section-ai-integrations.php';
 // Experiments.
 require_once __DIR__ . '/class-al-settings-section-experiments-list.php';
 
-// Payments ( 5.5.0) - one section per registered payment gateway.
+// Payments ( 5.5.0) - general payment settings + one section per registered payment gateway.
+require_once __DIR__ . '/class-al-settings-section-payments-general.php';
 require_once __DIR__ . '/class-al-settings-section-payment-gateway.php';
 
 // Assignments.

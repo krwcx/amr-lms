@@ -65,7 +65,7 @@ function amrlms_get_currency_code(): string {
 		$currency = $defaults['currency'];
 	}
 	if ( '' === $currency ) {
-		$currency = function_exists( 'get_woocommerce_currency' ) ? get_woocommerce_currency() : 'USD';
+                $currency = 'USD';
 	}
 
 	$currency = trim( $currency );

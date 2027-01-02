@@ -314,13 +314,14 @@ add_action( 'amrlms_activated', 'amrlms_add_group_admin_role' );
 /**
  * Allows group leader access to the admin dashboard.
  *
- * WooCommerce prevents access to the dashboard for all non-admin user roles. This filter allows
- * us to check if the current user is group_leader and override WC access.
- * Fires on `woocommerce_prevent_admin_access` hook.
+ * Lets group leaders into wp-admin when another plugin blocks admin access for
+ * non-admin roles.
+ * Fires on the `amrlms_prevent_admin_access` filter.
  *
  * @since 2.2.0.1
+ * @since 5.5.0 No longer tied to WooCommerce.
  *
- * @param boolean $prevent_access value from WC.
+ * @param boolean $prevent_access Whether admin access should be prevented.
  *
  * @return boolean The adjusted value based on user's access/role.
  */
@@ -340,7 +341,7 @@ function amrlms_check_group_leader_access( $prevent_access ) {
 
 	return $prevent_access;
 }
-add_filter( 'woocommerce_prevent_admin_access', 'amrlms_check_group_leader_access', 20, 1 );
+add_filter( 'amrlms_prevent_admin_access', 'amrlms_check_group_leader_access', 20, 1 );
 
 /**
  * Gets the list of enrolled courses for a group.

@@ -47,7 +47,6 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 		// Map internal settings field ID to legacy field ID.
 		$this->settings_fields_map = array(
 			'course_price_type' => 'course_price_type',
-			'course_product'    => 'course_product',
 			'course_price'      => 'course_price',
 		);
 
@@ -103,77 +102,10 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 	 *
 	 * @return void
 	 */
-	/**
-	 * Returns the WooCommerce course product options for the "Sold via" field.
-	 *
-	 * @since 5.3.3
-	 *
-	 * @return array<int|string, string>
-	 */
-	protected function get_course_product_options(): array {
-		$options = array(
-			'' => esc_html__( '— Select a product —', 'amrlms' ),
-		);
-
-		if ( ! post_type_exists( 'product' ) || ! taxonomy_exists( 'product_type' ) ) {
-			return $options;
-		}
-
-		$products = get_posts(
-			array(
-				'post_type'      => 'product',
-				'post_status'    => array( 'publish', 'private', 'draft' ),
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'orderby'        => 'title',
-				'order'          => 'ASC',
-				'no_found_rows'  => true,
-				'tax_query'      => array(
-					array(
-						'taxonomy' => 'product_type',
-						'field'    => 'slug',
-						'terms'    => 'course',
-					),
-				),
-			)
-		);
-
-		foreach ( $products as $product_id ) {
-			$options[ $product_id ] = get_the_title( $product_id ) . ' (#' . absint( $product_id ) . ')';
-		}
-
-		return $options;
-	}
-
 	public function load_settings_fields() {
 		$this->settings_sub_option_fields = [];
 
 		$this->setting_option_fields = [
-			'course_product'                 => [
-				'name'      => 'course_product',
-				'label'     => esc_html__( 'Sold via', 'amrlms' ),
-				'type'      => 'select',
-				'value'     => $this->setting_option_values['course_product'],
-				'options'   => $this->get_course_product_options(),
-				'help_text' => sprintf(
-					// Translators: placeholder: Course.
-					esc_html_x( 'Select the WooCommerce product used to sell this %s.', 'placeholder: course', 'amrlms' ),
-					amrlms_get_custom_label_lower( 'course' )
-				),
-				'default'   => '',
-				'rest'      => [
-					'show_in_rest' => AmrLms_REST_API::enabled(),
-					'rest_args'    => [
-						'schema' => [
-							'fieal_key'   => 'course_product',
-							// Translators: placeholder: Course.
-							'description' => sprintf( esc_html_x( 'Sold via %s product', 'placeholder: Course', 'amrlms' ), amrlms_get_custom_label( 'course' ) ),
-							'type'        => 'integer',
-							'default'     => 0,
-						],
-					],
-				],
-			],
 			'course_price'                   => [
 				'name'      => 'course_price',
 				'label'     => esc_html__( 'Price', 'amrlms' ),
@@ -334,10 +266,6 @@ class AmrLms_Settings_Metabox_Course_Enrollment extends AmrLms_Settings_Metabox 
 		if ( ( $settings_screen_id === $this->settings_screen_id ) && ( $settings_metabox_key === $this->settings_metabox_key ) ) {
 			if ( ! isset( $settings_values['course_price_type'] ) ) {
 				$settings_values['course_price_type'] = '';
-			}
-
-			if ( ! isset( $settings_values['course_product'] ) ) {
-				$settings_values['course_product'] = '';
 			}
 
 			if ( ! isset( $settings_values['course_price'] ) ) {

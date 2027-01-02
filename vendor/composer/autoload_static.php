@@ -550,8 +550,6 @@ class ComposerStaticInitf6276e9f3e4ccbc248f1b7d2a961c233
         'AmrLms\\Core\\Modules\\Support\\Provider' => __DIR__ . '/../..' . '/src/Core/Modules/Support/Provider.php',
         'AmrLms\\Core\\Modules\\Support\\Requirements\\WordPress' => __DIR__ . '/../..' . '/src/Core/Modules/Support/Requirements/WordPress.php',
         'AmrLms\\Core\\Modules\\Support\\TrustedLogin\\TrustedLogin' => __DIR__ . '/../..' . '/src/Core/Modules/Support/TrustedLogin/TrustedLogin.php',
-        'AmrLms\\Core\\Modules\\WooCommerce\\Provider' => __DIR__ . '/../..' . '/src/Core/Modules/WooCommerce/Provider.php',
-        'AmrLms\\Core\\Modules\\WooCommerce\\Sub_Plugin' => __DIR__ . '/../..' . '/src/Core/Modules/WooCommerce/Sub_Plugin.php',
         'AmrLms\\Core\\Notifications\\Provider' => __DIR__ . '/../..' . '/src/Core/Notifications/Provider.php',
         'AmrLms\\Core\\Notifications\\Sub_Plugin' => __DIR__ . '/../..' . '/src/Core/Notifications/Sub_Plugin.php',
         'AmrLms\\Core\\Provider' => __DIR__ . '/../..' . '/src/Core/Provider.php',

@@ -228,9 +228,9 @@ require_once dirname( __FILE__ ) . '/includes/payments/al-emails-functions.php';
 require_once dirname( __FILE__ ) . '/includes/payments/al-payments-functions.php';
 
 /**
- * AmrLms WooCommerce Functions
+ * AmrLms Purchase Functions
  */
-require_once dirname( __FILE__ ) . '/includes/al-woocommerce-functions.php';
+require_once dirname( __FILE__ ) . '/includes/al-purchase-functions.php';
 
 /**
  * AmrLms Transactions Functions
