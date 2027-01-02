@@ -155,15 +155,6 @@ class Group extends WP_Post {
 				),
 				'example'     => 'free',
 			],
-			'group_product'                             => [
-				'type'        => 'integer',
-				'description' => sprintf(
-					/* translators: %s: Group label (lowercase) */
-					__( 'The WooCommerce product ID used to sell the %s.', 'amrlms' ),
-					$group_singular_lowercase
-				),
-				'example'     => 0,
-			],
 
 			// Group dates and limits.
 			'group_start_date'                          => [
@@ -423,7 +414,6 @@ class Group extends WP_Post {
 					'courses_orderby',
 					'courses_order',
 					'price_type',
-					'group_product',
 					'group_start_date',
 					'group_end_date',
 					'group_seats_limit',

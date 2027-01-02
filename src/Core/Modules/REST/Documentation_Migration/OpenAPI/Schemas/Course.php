@@ -47,15 +47,6 @@ class Course extends WP_Post {
 				),
 				'example'     => 'closed',
 			],
-			'course_product'                      => [
-				'type'        => 'integer',
-				'description' => sprintf(
-					/* translators: %s: Course label (lowercase) */
-					__( 'The WooCommerce product ID used to sell the %s.', 'amrlms' ),
-					$course_singular_lowercase
-				),
-				'example'     => 0,
-			],
 
 			// Course materials.
 			'materials_enabled'                   => [
@@ -487,7 +478,6 @@ class Course extends WP_Post {
 				$base_schema['required'],
 				[
 					'price_type',
-					'course_product',
 					'materials_enabled',
 					'materials',
 					'materials_non_enrolled',
